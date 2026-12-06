@@ -4,7 +4,11 @@ use crate::capture::{
 };
 use crate::tray;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Position, Size};
+use tauri::{AppHandle, Emitter, Manager, Position, Size};
+#[cfg(not(target_os = "windows"))]
+use tauri::{LogicalPosition, LogicalSize};
+#[cfg(target_os = "windows")]
+use tauri::{PhysicalPosition, PhysicalSize};
 
 #[cfg(target_os = "macos")]
 use crate::overlay_macos;
@@ -12,6 +16,28 @@ use crate::overlay_macos;
 use crate::overlay_windows;
 
 const OVERLAY_LABEL: &str = "capture-overlay";
+
+/// Capture bounds come from xcap in the unit the overlay frontend maps pointer positions
+/// to. On Windows the process is per-monitor DPI aware, so that unit is the physical
+/// pixel: a logical size would be multiplied by the display scale and overshoot the screen.
+fn overlay_position(x: f64, y: f64) -> Position {
+    #[cfg(target_os = "windows")]
+    return Position::Physical(PhysicalPosition::new(x.round() as i32, y.round() as i32));
+
+    #[cfg(not(target_os = "windows"))]
+    Position::Logical(LogicalPosition::new(x, y))
+}
+
+fn overlay_size(width: f64, height: f64) -> Size {
+    #[cfg(target_os = "windows")]
+    return Size::Physical(PhysicalSize::new(
+        width.round() as u32,
+        height.round() as u32,
+    ));
+
+    #[cfg(not(target_os = "windows"))]
+    Size::Logical(LogicalSize::new(width, height))
+}
 
 static OVERLAY_AWAITING_READY: AtomicBool = AtomicBool::new(false);
 
@@ -86,16 +112,10 @@ fn sync_overlay_geometry(
     overlay_macos::configure_overlay_window(overlay)?;
 
     overlay
-        .set_position(Position::Logical(LogicalPosition::new(
-            bounds.x as f64,
-            bounds.y as f64,
-        )))
+        .set_position(overlay_position(bounds.x as f64, bounds.y as f64))
         .map_err(|error| error.to_string())?;
     overlay
-        .set_size(Size::Logical(LogicalSize::new(
-            bounds.width as f64,
-            bounds.height as f64,
-        )))
+        .set_size(overlay_size(bounds.width as f64, bounds.height as f64))
         .map_err(|error| error.to_string())?;
 
     #[cfg(target_os = "windows")]
@@ -246,18 +266,24 @@ fn show_capture_progress_hud_impl(app: &AppHandle) -> Result<(), String> {
 
     let bounds = crate::capture::get_overlay_bounds().map_err(|error| error.into_message())?;
 
-    const HUD_WIDTH: f64 = 420.0;
-    const HUD_HEIGHT: f64 = 48.0;
-    const HUD_MARGIN_BOTTOM: f64 = 24.0;
+    // The HUD is designed in CSS pixels; Windows bounds are physical (see overlay_position).
+    #[cfg(target_os = "windows")]
+    let unit = overlay.scale_factor().map_err(|error| error.to_string())?;
+    #[cfg(not(target_os = "windows"))]
+    let unit = 1.0;
 
-    let x = bounds.x as f64 + (bounds.width as f64 - HUD_WIDTH) / 2.0;
-    let y = bounds.y as f64 + bounds.height as f64 - HUD_HEIGHT - HUD_MARGIN_BOTTOM;
+    let hud_width = 420.0 * unit;
+    let hud_height = 48.0 * unit;
+    let hud_margin_bottom = 24.0 * unit;
+
+    let x = bounds.x as f64 + (bounds.width as f64 - hud_width) / 2.0;
+    let y = bounds.y as f64 + bounds.height as f64 - hud_height - hud_margin_bottom;
 
     overlay
-        .set_position(Position::Logical(LogicalPosition::new(x, y)))
+        .set_position(overlay_position(x, y))
         .map_err(|error| error.to_string())?;
     overlay
-        .set_size(Size::Logical(LogicalSize::new(HUD_WIDTH, HUD_HEIGHT)))
+        .set_size(overlay_size(hud_width, hud_height))
         .map_err(|error| error.to_string())?;
 
     overlay

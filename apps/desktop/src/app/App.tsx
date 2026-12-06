@@ -4,6 +4,7 @@ import { CaptureErrorBanner } from '@/modules/capture/components/CaptureErrorBan
 import { CaptureProgressBanner } from '@/modules/capture/components/CaptureProgressBanner';
 import { useCaptureSession } from '@/modules/capture/hooks/useCaptureSession';
 import { useCloudAuthListener } from '@/modules/cloud/hooks/useCloudAuthListener';
+import { useImportListeners } from '@/modules/import';
 import { useIntegrationsListener } from '@/modules/integrations/hooks/useIntegrationsListener';
 import { useReferralDeepLink } from '@/modules/licensing/hooks/useReferralDeepLink';
 import { AppTopNav } from './components/AppTopNav';
@@ -16,6 +17,7 @@ registerE2EBridge();
 function AppShell() {
   useTrayNavigation();
   useCaptureSession();
+  useImportListeners();
   useCloudAuthListener();
   useReferralDeepLink();
   useIntegrationsListener();

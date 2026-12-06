@@ -24,6 +24,7 @@ export async function buildRenderInputFromStore(): Promise<RenderInput | null> {
     padding: state.padding,
     borderRadius: state.borderRadius,
     shadow: state.shadow,
+    glassBorder: state.glassBorder,
     frame,
     transform: state.transform,
     annotations: state.annotations,

@@ -3,6 +3,7 @@ import { computeLayout } from './computeLayout';
 import { drawAnnotations } from './drawAnnotations';
 import { drawBackground } from './drawBackground';
 import { drawBlurMasks } from './drawBlurMasks';
+import { drawGlassBorder, glassOuterRect } from './drawGlassBorder';
 import { drawScreenshot } from './drawScreenshot';
 import { drawSelectionHandles } from './drawSelectionHandles';
 import { drawShadow } from './drawShadow';
@@ -31,8 +32,19 @@ export function renderFrame(
     ...layout.screenshot,
   };
 
-  drawShadow(ctx, screenshotRect, input.borderRadius, input.shadow);
+  // With a glass bezel the shadow is cast by the bezel's outline, not by the capture.
+  const outline = glassOuterRect(screenshotRect, input.borderRadius, input.glassBorder);
+  drawShadow(ctx, outline.rect, outline.radius, input.shadow);
   drawScreenshot(ctx, input.screenshot, screenshotRect, input.borderRadius);
+  drawGlassBorder(
+    ctx,
+    screenshotRect,
+    input.borderRadius,
+    input.glassBorder,
+    layout.canvasWidth,
+    layout.canvasHeight,
+    pixelRatio
+  );
 
   drawBlurMasks(ctx, input.annotations, layout.canvasWidth, layout.canvasHeight, pixelRatio);
 

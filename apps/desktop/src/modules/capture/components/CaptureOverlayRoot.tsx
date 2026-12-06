@@ -43,7 +43,9 @@ export function CaptureOverlayRoot() {
       setBounds(event.payload.bounds);
       setMonitors(event.payload.monitors);
       setLiveOverlay(Boolean(event.payload.liveOverlay));
-      setPreviewUrl(preview?.byteLength ? bytesToObjectUrl(new Uint8Array(preview)) : null);
+      // Raw IPC gives an ArrayBuffer; the postMessage fallback gives a number array.
+      const previewBytes = preview ? new Uint8Array(preview) : null;
+      setPreviewUrl(previewBytes?.length ? bytesToObjectUrl(previewBytes) : null);
       setActiveMode('region');
       setMediaKind('photo');
     }).then((fn) => {

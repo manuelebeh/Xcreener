@@ -30,6 +30,13 @@ export interface ShadowConfig {
   color: string;
 }
 
+/** Liquid glass bezel drawn in the padding, around the screenshot. */
+export interface GlassBorderConfig {
+  enabled: boolean;
+  /** Bezel width in canvas pixels. */
+  thickness: number;
+}
+
 export type AspectRatio = `${number}:${number}` | 'free';
 
 export type PresetCategory = 'social' | 'standard' | 'custom';
@@ -111,6 +118,8 @@ export interface RenderInput {
   padding: number;
   borderRadius: number;
   shadow: ShadowConfig;
+  /** Omitted or disabled: no glass bezel. */
+  glassBorder?: GlassBorderConfig;
   frame: FramePreset | null;
   transform: ScreenshotTransform;
   annotations: Annotation[];
@@ -119,6 +128,11 @@ export interface RenderInput {
 }
 
 export const DEFAULT_BORDER_RADIUS = 12;
+
+export const DEFAULT_GLASS_BORDER: GlassBorderConfig = {
+  enabled: true,
+  thickness: 16,
+};
 
 export const DEFAULT_SHADOW: ShadowConfig = {
   opacity: 0.35,
