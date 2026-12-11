@@ -33,6 +33,7 @@ export function Canvas() {
   const background = useEditorStore((s) => s.background);
   const borderRadius = useEditorStore((s) => s.borderRadius);
   const shadow = useEditorStore((s) => s.shadow);
+  const glassBorder = useEditorStore((s) => s.glassBorder);
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const transform = useEditorStore((s) => s.transform);
   const viewZoom = useEditorStore((s) => s.viewZoom);
@@ -104,6 +105,7 @@ export function Canvas() {
       padding,
       borderRadius,
       shadow,
+      glassBorder,
       frame,
       transform,
       annotations,
@@ -117,6 +119,7 @@ export function Canvas() {
     padding,
     borderRadius,
     shadow,
+    glassBorder,
     frame,
     transform,
     annotations,
@@ -271,7 +274,7 @@ export function Canvas() {
           <p className="m-auto text-sm text-muted">Preparing preview…</p>
         ) : (
           <p className="m-auto text-sm text-muted" data-testid="canvas-empty-state">
-            Capture a screenshot to start beautifying
+            Capture a screenshot, or import, drop or paste an image, to start beautifying
           </p>
         )}
       </div>

@@ -81,6 +81,7 @@ export type {
   BackgroundConfig,
   ComputedLayout,
   FramePreset,
+  GlassBorderConfig,
   GradientPreset,
   GradientStop,
   LayoutRect,
@@ -96,6 +97,7 @@ export type {
 export {
   DEFAULT_BACKGROUND,
   DEFAULT_BORDER_RADIUS,
+  DEFAULT_GLASS_BORDER,
   DEFAULT_SHADOW,
   DEFAULT_TRANSFORM,
   DEFAULT_WATERMARK,
