@@ -11,10 +11,17 @@ import {
   getPresetStyleDefaults,
   resolvePresetPadding,
 } from './engine/presets';
-import type { BackgroundConfig, FramePreset, ScreenshotTransform, ShadowConfig } from './types';
+import type {
+  BackgroundConfig,
+  FramePreset,
+  GlassBorderConfig,
+  ScreenshotTransform,
+  ShadowConfig,
+} from './types';
 import {
   DEFAULT_BACKGROUND,
   DEFAULT_BORDER_RADIUS,
+  DEFAULT_GLASS_BORDER,
   DEFAULT_SHADOW,
   DEFAULT_TRANSFORM,
 } from './types';
@@ -68,6 +75,7 @@ interface EditorState {
   background: BackgroundConfig;
   borderRadius: number;
   shadow: ShadowConfig;
+  glassBorder: GlassBorderConfig;
   selectedPresetId: string | null;
   transform: ScreenshotTransform;
   /** On-screen zoom of the preview as a fraction of export size; null fits the stage. */
@@ -87,6 +95,7 @@ interface EditorState {
   ) => void;
   setBorderRadius: (borderRadius: number) => void;
   updateShadow: (shadow: Partial<ShadowConfig>) => void;
+  updateGlassBorder: (glassBorder: Partial<GlassBorderConfig>) => void;
   resetStyle: () => void;
   setPreset: (presetId: string | null) => void;
   setTransform: (transform: Partial<ScreenshotTransform>) => void;
@@ -124,6 +133,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   background: DEFAULT_BACKGROUND,
   borderRadius: DEFAULT_BORDER_RADIUS,
   shadow: DEFAULT_SHADOW,
+  glassBorder: DEFAULT_GLASS_BORDER,
   selectedPresetId: null,
   transform: DEFAULT_TRANSFORM,
   viewZoom: null,
@@ -150,6 +160,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         background: DEFAULT_BACKGROUND,
         borderRadius: DEFAULT_BORDER_RADIUS,
         shadow: DEFAULT_SHADOW,
+        glassBorder: DEFAULT_GLASS_BORDER,
         paddingTouched: false,
         selectedPresetId: null,
         transform: DEFAULT_TRANSFORM,
@@ -168,6 +179,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       background: DEFAULT_BACKGROUND,
       borderRadius: DEFAULT_BORDER_RADIUS,
       shadow: DEFAULT_SHADOW,
+      glassBorder: DEFAULT_GLASS_BORDER,
       padding,
       paddingTouched: false,
       selectedPresetId: null,
@@ -232,11 +244,17 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       shadow: { ...state.shadow, ...shadow },
     })),
 
+  updateGlassBorder: (glassBorder) =>
+    set((state) => ({
+      glassBorder: { ...state.glassBorder, ...glassBorder },
+    })),
+
   resetStyle: () =>
     set({
       background: DEFAULT_BACKGROUND,
       borderRadius: DEFAULT_BORDER_RADIUS,
       shadow: DEFAULT_SHADOW,
+      glassBorder: DEFAULT_GLASS_BORDER,
       paddingTouched: false,
     }),
 

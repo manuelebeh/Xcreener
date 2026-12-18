@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { NotificationsBell } from '@/modules/collab/components/NotificationsBell';
+import { ImportButton } from '@/modules/import';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Editor', end: true },
@@ -35,6 +36,7 @@ export function AppTopNav() {
       </nav>
 
       <div className="flex items-center justify-end gap-1">
+        <ImportButton />
         <NotificationsBell />
       </div>
     </header>

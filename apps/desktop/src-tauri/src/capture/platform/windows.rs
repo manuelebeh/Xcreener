@@ -1,5 +1,5 @@
 use crate::capture::{CaptureError, MonitorInfo};
-use image::{imageops, RgbaImage};
+use image::RgbaImage;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VIRTUAL_KEY,
@@ -78,10 +78,6 @@ use windows::Win32::Graphics::Gdi::{
     BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
     ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, HGDIOBJ, SRCCOPY,
 };
-
-pub fn logical_to_physical_i32(value: i32, scale: f64) -> i32 {
-    (value as f64 * scale).round() as i32
-}
 
 fn map_win_err(error: windows::core::Error) -> CaptureError {
     CaptureError::Backend(error.to_string())
@@ -172,41 +168,17 @@ fn gdi_capture_area(x: i32, y: i32, width: i32, height: i32) -> Result<RgbaImage
     }
 }
 
-fn downscale_to_logical(image: RgbaImage, width: u32, height: u32) -> RgbaImage {
-    if image.width() == width && image.height() == height {
-        return image;
-    }
-
-    imageops::resize(&image, width, height, imageops::FilterType::Triangle)
-}
-
 /// Capture one monitor for the frozen desktop preview.
 ///
-/// xcap monitor metadata is in logical virtual-screen coordinates while GDI BitBlt uses
-/// physical pixels - always scale before capture, then downsample to logical size.
+/// The process is per-monitor DPI aware (`windows_dpi`), so xcap reports monitor geometry
+/// in physical virtual-screen pixels, the same unit GDI BitBlt uses. Do not scale it by
+/// the monitor's scale factor: that grabs an area larger than the screen and leaves the
+/// rest of the preview transparent.
 pub fn capture_monitor_image(monitor_info: &MonitorInfo) -> Result<RgbaImage, CaptureError> {
-    let scale = monitor_info.scale_factor;
-    let captured = gdi_capture_area(
-        logical_to_physical_i32(monitor_info.x, scale),
-        logical_to_physical_i32(monitor_info.y, scale),
-        logical_to_physical_i32(monitor_info.width as i32, scale),
-        logical_to_physical_i32(monitor_info.height as i32, scale),
-    )?;
-    Ok(downscale_to_logical(
-        captured,
-        monitor_info.width,
-        monitor_info.height,
-    ))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn scales_logical_coordinates_for_hi_dpi() {
-        assert_eq!(logical_to_physical_i32(1920, 1.25), 2400);
-        assert_eq!(logical_to_physical_i32(1080, 1.25), 1350);
-        assert_eq!(logical_to_physical_i32(100, 1.25), 125);
-    }
+    gdi_capture_area(
+        monitor_info.x,
+        monitor_info.y,
+        i32::try_from(monitor_info.width).map_err(|_| CaptureError::InvalidDimensions)?,
+        i32::try_from(monitor_info.height).map_err(|_| CaptureError::InvalidDimensions)?,
+    )
 }

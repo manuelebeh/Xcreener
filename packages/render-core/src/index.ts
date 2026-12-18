@@ -32,6 +32,7 @@ export { computeLayout } from './computeLayout';
 export { drawAnnotations } from './drawAnnotations';
 export { drawBackground } from './drawBackground';
 export { drawBlurMasks } from './drawBlurMasks';
+export { drawGlassBorder, glassOuterRect, refractionShift } from './drawGlassBorder';
 export { drawScreenshot } from './drawScreenshot';
 export { drawShadow } from './drawShadow';
 export { drawWatermark } from './drawWatermark';

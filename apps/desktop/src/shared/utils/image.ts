@@ -27,7 +27,15 @@ function loadImage(objectUrl: string): Promise<HTMLImageElement> {
  * empty bitmaps in WKWebView while still reporting correct dimensions.
  */
 export async function decodePngBytesToBitmap(bytes: Uint8Array | number[]): Promise<ImageBitmap> {
-  const blob = bytesToBlob(bytes, 'image/png');
+  return decodeImageBytesToBitmap(bytes, 'image/png');
+}
+
+/** Same as decodePngBytesToBitmap for any image format the WebView can decode. */
+export async function decodeImageBytesToBitmap(
+  bytes: Uint8Array | number[],
+  mimeType: string
+): Promise<ImageBitmap> {
+  const blob = bytesToBlob(bytes, mimeType);
 
   try {
     const direct = await createImageBitmap(blob);

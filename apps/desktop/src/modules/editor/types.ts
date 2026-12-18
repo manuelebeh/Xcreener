@@ -14,6 +14,7 @@ export type {
   EditorTool,
   EllipseAnnotation,
   FramePreset,
+  GlassBorderConfig,
   GradientPreset,
   GradientStop,
   HighlightAnnotation,
@@ -31,6 +32,7 @@ export type {
 
 export {
   DEFAULT_BORDER_RADIUS,
+  DEFAULT_GLASS_BORDER,
   DEFAULT_SHADOW,
   DEFAULT_TOOL_DEFAULTS,
   DEFAULT_TRANSFORM,

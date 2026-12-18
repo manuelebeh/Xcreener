@@ -31,10 +31,12 @@ export function StyleBar({ embedded = false, marginControls }: StyleBarProps) {
   const padding = useEditorStore((s) => s.padding);
   const borderRadius = useEditorStore((s) => s.borderRadius);
   const shadow = useEditorStore((s) => s.shadow);
+  const glassBorder = useEditorStore((s) => s.glassBorder);
   const setPadding = useEditorStore((s) => s.setPadding);
   const updateBackground = useEditorStore((s) => s.updateBackground);
   const setBorderRadius = useEditorStore((s) => s.setBorderRadius);
   const updateShadow = useEditorStore((s) => s.updateShadow);
+  const updateGlassBorder = useEditorStore((s) => s.updateGlassBorder);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showAllGradients, setShowAllGradients] = useState(false);
   const [activeTab, setActiveTab] = useState<BackgroundTab>(() =>
@@ -195,6 +197,32 @@ export function StyleBar({ embedded = false, marginControls }: StyleBarProps) {
           max={32}
           onChange={setBorderRadius}
         />
+      </div>
+
+      <div className="space-y-4 border-t border-border pt-5">
+        <label
+          className="flex w-fit items-center gap-2 text-xs font-semibold text-foreground"
+          title="Refracting glass bezel around the capture"
+        >
+          <input
+            type="checkbox"
+            checked={glassBorder.enabled}
+            onChange={(event) => updateGlassBorder({ enabled: event.target.checked })}
+            className="sg-focus-ring size-4 rounded border-border"
+            data-testid="glass-border-toggle"
+          />
+          Liquid glass border
+        </label>
+        {glassBorder.enabled ? (
+          <SliderField
+            label="Thickness"
+            readout={`${glassBorder.thickness}px`}
+            value={glassBorder.thickness}
+            min={4}
+            max={48}
+            onChange={(thickness) => updateGlassBorder({ thickness })}
+          />
+        ) : null}
       </div>
 
       <div className="space-y-4 border-t border-border pt-5">
