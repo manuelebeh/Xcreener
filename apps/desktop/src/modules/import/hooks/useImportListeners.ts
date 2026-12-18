@@ -1,5 +1,6 @@
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { useEffect } from 'react';
+import { isTauriRuntime } from '@/shared/lib/tauri';
 import { isImportablePath } from '../utils/imageFormats';
 import { useImportScreenshot } from './useImportScreenshot';
 
@@ -15,6 +16,10 @@ export function useImportListeners() {
   const { importFromPath, importFromBlob } = useImportScreenshot();
 
   useEffect(() => {
+    if (!isTauriRuntime()) {
+      return;
+    }
+
     let cancelled = false;
     let unlisten: (() => void) | undefined;
 
