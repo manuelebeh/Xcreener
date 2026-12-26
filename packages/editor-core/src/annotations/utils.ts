@@ -1,3 +1,4 @@
+import { textBlock } from './text';
 import type { Annotation, AnnotationBounds, LayoutRect } from './types';
 
 let annotationIdCounter = 0;
@@ -21,9 +22,8 @@ export function normalizeRect(x1: number, y1: number, x2: number, y2: number): L
 export function getAnnotationBounds(annotation: Annotation): AnnotationBounds {
   switch (annotation.type) {
     case 'text': {
-      const width = Math.max(40, annotation.text.length * annotation.fontSize * 0.55);
-      const height = annotation.fontSize * 1.4;
-      return { x: annotation.x, y: annotation.y, width, height };
+      const { left, top, width, height } = textBlock(annotation);
+      return { x: left, y: top, width, height };
     }
     case 'rect':
     case 'ellipse':

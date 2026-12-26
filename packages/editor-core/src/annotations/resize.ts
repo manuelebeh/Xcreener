@@ -1,3 +1,4 @@
+import { textAnchor } from './text';
 import type { Annotation, ResizeHandleId } from './types';
 import { getAnnotationBounds } from './utils';
 
@@ -112,11 +113,11 @@ function resizeTextAnnotation(
   );
 
   const scale = Math.max(0.5, resized.width / Math.max(bounds.width, 1));
-  const fontSize = Math.round(Math.max(12, Math.min(120, annotation.fontSize * scale)));
+  const fontSize = Math.round(Math.max(12, Math.min(600, annotation.fontSize * scale)));
 
   return {
     ...annotation,
-    x: resized.x,
+    x: resized.x + resized.width * textAnchor(annotation.align),
     y: resized.y,
     fontSize,
   };

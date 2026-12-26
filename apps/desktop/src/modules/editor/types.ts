@@ -4,13 +4,16 @@ import type {
 } from '@xcreener/editor-core';
 
 export type {
+  Alignment,
   Annotation,
   AnnotationBounds,
   ArrowAnnotation,
   AspectRatio,
+  BackgroundPattern,
   BlurAnnotation,
   BlurMode,
   ComputedLayout,
+  CustomGradient,
   EditorTool,
   EllipseAnnotation,
   FramePreset,
@@ -20,6 +23,8 @@ export type {
   HighlightAnnotation,
   LayoutRect,
   LineAnnotation,
+  MockupConfig,
+  MockupStyle,
   PresetCategory,
   RectAnnotation,
   ResizeHandle,
@@ -31,12 +36,15 @@ export type {
 } from '@xcreener/editor-core';
 
 export {
+  DEFAULT_ALIGNMENT,
   DEFAULT_BORDER_RADIUS,
   DEFAULT_GLASS_BORDER,
+  DEFAULT_MOCKUP,
   DEFAULT_SHADOW,
   DEFAULT_TOOL_DEFAULTS,
   DEFAULT_TRANSFORM,
   HISTORY_MAX,
+  shadowFromStrength,
 } from '@xcreener/editor-core';
 
 /** Desktop background may hold an ImageBitmap for custom image uploads. */
@@ -46,7 +54,7 @@ export type BackgroundConfig =
 
 export const DEFAULT_BACKGROUND: BackgroundConfig = {
   type: 'gradient',
-  presetId: 'xcreener-brand',
+  presetId: 'candy-sherbet',
 };
 
 export interface RenderInput extends Omit<CoreRenderInput, 'background' | 'screenshot'> {

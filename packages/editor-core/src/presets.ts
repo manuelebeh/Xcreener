@@ -181,7 +181,25 @@ export const STANDARD_PRESETS: FramePreset[] = [
   FREE_PRESET,
 ];
 
-export const BUILT_IN_PRESETS: FramePreset[] = [...SOCIAL_PRESETS, ...STANDARD_PRESETS];
+function storePreset(id: string, name: string, width: number, height: number): FramePreset {
+  return { id, name, category: 'standard', width, height, aspectRatio: `${width}:${height}` };
+}
+
+/** Store listings and link previews, at the sizes the stores ask for. */
+export const STORE_PRESETS: FramePreset[] = [
+  storePreset('appstore-65', 'App Store 6.5"', 1242, 2688),
+  storePreset('appstore-58', 'App Store 5.8"', 1125, 2436),
+  storePreset('appstore-55', 'App Store 5.5"', 1242, 2208),
+  storePreset('appstore-47', 'App Store 4.7"', 750, 1334),
+  storePreset('chrome-store', 'Chrome Web Store', 1280, 800),
+  storePreset('open-graph', 'Open Graph', 1200, 630),
+];
+
+export const BUILT_IN_PRESETS: FramePreset[] = [
+  ...SOCIAL_PRESETS,
+  ...STORE_PRESETS,
+  ...STANDARD_PRESETS,
+];
 
 export function getPresetById(
   id: string | null,

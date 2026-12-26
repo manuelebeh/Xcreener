@@ -16,32 +16,30 @@ export function useImportListeners() {
   const { importFromPath, importFromBlob } = useImportScreenshot();
 
   useEffect(() => {
-    if (!isTauriRuntime()) {
-      return;
-    }
-
     let cancelled = false;
     let unlisten: (() => void) | undefined;
 
-    // Tauri handles file drops itself, so the DOM never receives a `drop` event.
-    void getCurrentWebview()
-      .onDragDropEvent((event) => {
-        if (event.payload.type !== 'drop') {
-          return;
-        }
-        const path = event.payload.paths.find(isImportablePath);
-        if (path) {
-          void importFromPath(path);
-        }
-      })
-      .then((fn) => {
-        if (cancelled) {
-          fn();
-          return;
-        }
-        unlisten = fn;
-      })
-      .catch(() => undefined);
+    if (isTauriRuntime()) {
+      // Tauri handles file drops itself, so the DOM never receives a `drop` event.
+      void getCurrentWebview()
+        .onDragDropEvent((event) => {
+          if (event.payload.type !== 'drop') {
+            return;
+          }
+          const path = event.payload.paths.find(isImportablePath);
+          if (path) {
+            void importFromPath(path);
+          }
+        })
+        .then((fn) => {
+          if (cancelled) {
+            fn();
+            return;
+          }
+          unlisten = fn;
+        })
+        .catch(() => undefined);
+    }
 
     const onPaste = (event: ClipboardEvent) => {
       if (isEditableTarget(event.target)) {

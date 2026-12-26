@@ -164,7 +164,7 @@ export function defaultCollabDocumentState(
   return {
     screenshotWidth,
     screenshotHeight,
-    background: { type: 'gradient', presetId: 'xcreener-brand' },
+    background: { type: 'gradient', presetId: 'candy-sherbet' },
     padding: 40,
     borderRadius: 12,
     shadow: {

@@ -21,7 +21,7 @@ describe('applySuggestedStyle', () => {
     const state = useEditorStore.getState();
     expect(state.padding).toBe(60);
     expect(state.borderRadius).toBe(12);
-    expect(state.background).toEqual({ type: 'gradient', presetId: 'indigo' });
+    expect(state.background).toEqual({ type: 'gradient', presetId: 'candy-grape' });
     expect(state.shadow).toEqual(SHADOW_STRONG);
     expect(state.paddingTouched).toBe(true);
   });

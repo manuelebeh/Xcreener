@@ -1,15 +1,26 @@
+import { mockupOuterRect } from '@xcreener/editor-core';
 import { useEffect, useRef } from 'react';
 import { createAnnotationFromDrag, createTextAnnotation } from '../annotations/create';
 import { getResizeAnchor, moveAnnotation, resizeAnnotation } from '../annotations/resize';
 import type { Annotation, EditorTool, ResizeHandleId } from '../annotations/types';
-import { isAnnotationTooSmall, isDrawTool } from '../annotations/utils';
+import { getAnnotationBounds, isAnnotationTooSmall, isDrawTool } from '../annotations/utils';
 import { computeLayout, zoomTransformAtPointer } from '../engine/computeLayout';
 import { getResizeHandles, hitTestAnnotation, hitTestHandle } from '../engine/hitTest';
-import { getPresetById } from '../engine/presets';
-import { useEditorStore } from '../store';
+import { selectRenderInput, useEditorStore } from '../store';
 import { displayToLayoutScale, logicalCanvasPointer } from './useCanvasCoordinates';
 
-type InteractionMode = 'idle' | 'drawing' | 'moving' | 'resizing';
+type InteractionMode = 'idle' | 'drawing' | 'moving' | 'resizing' | 'capture';
+
+/** Whether the point is on the capture or on the frame around it. */
+function isOnCapture(x: number, y: number): boolean {
+  const input = selectRenderInput(useEditorStore.getState());
+  if (!input) {
+    return false;
+  }
+  const { screenshot } = computeLayout(input);
+  const rect = mockupOuterRect(screenshot, input.mockup?.style ?? 'none', input.mockup?.bezel);
+  return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+}
 
 interface DraftState {
   annotation: Annotation;
@@ -86,24 +97,6 @@ export function useAnnotationInteraction({
       const { activeTool, annotations, selectedAnnotationId, toolDefaults } = state;
 
       if (activeTool === 'select') {
-        if (event.detail >= 2) {
-          const hit = hitTestAnnotation(annotations, pointer.x, pointer.y);
-          if (hit?.type === 'text') {
-            event.preventDefault();
-            state.selectAnnotation(hit.id);
-            requestAnimationFrame(() => {
-              onTextEdit({
-                annotationId: hit.id,
-                x: hit.x,
-                y: hit.y,
-                width: Math.max(120, hit.text.length * hit.fontSize * 0.55),
-                height: hit.fontSize * 1.4,
-              });
-            });
-            return;
-          }
-        }
-
         if (selectedAnnotationId) {
           const selected = annotations.find((annotation) => annotation.id === selectedAnnotationId);
           if (selected) {
@@ -133,6 +126,12 @@ export function useAnnotationInteraction({
         }
 
         state.selectAnnotation(null);
+        if (isOnCapture(pointer.x, pointer.y)) {
+          modeRef.current = 'capture';
+          moveStartRef.current = pointer;
+          canvas.setPointerCapture(event.pointerId);
+          canvas.style.cursor = 'grabbing';
+        }
         return;
       }
 
@@ -176,6 +175,28 @@ export function useAnnotationInteraction({
       }
     };
 
+    // `dblclick`, not `pointerdown`: pointer events carry no click count.
+    const handleDoubleClick = (event: MouseEvent) => {
+      const state = useEditorStore.getState();
+      if (state.activeTool !== 'select') {
+        return;
+      }
+      const pointer = logicalCanvasPointer(
+        canvas,
+        event.clientX,
+        event.clientY,
+        layoutWidth,
+        layoutHeight
+      );
+      const hit = hitTestAnnotation(state.annotations, pointer.x, pointer.y);
+      if (hit?.type !== 'text') {
+        return;
+      }
+      event.preventDefault();
+      state.selectAnnotation(hit.id);
+      onTextEdit({ annotationId: hit.id, ...getAnnotationBounds(hit) });
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
       const state = useEditorStore.getState();
       const pointer = getPointer(event);
@@ -200,6 +221,26 @@ export function useAnnotationInteraction({
             annotation.id === nextAnnotation.id ? nextAnnotation : annotation
           )
         );
+        return;
+      }
+
+      if (modeRef.current === 'capture') {
+        const { transform } = state;
+        state.setTransform({
+          offsetX: transform.offsetX + pointer.x - moveStartRef.current.x,
+          offsetY: transform.offsetY + pointer.y - moveStartRef.current.y,
+        });
+        // A new canvas size under an Auto preset would shift the pointer: read it again.
+        moveStartRef.current = getPointer(event);
+        return;
+      }
+
+      if (modeRef.current === 'idle' && state.activeTool === 'select') {
+        canvas.style.cursor = hitTestAnnotation(state.annotations, pointer.x, pointer.y)
+          ? 'move'
+          : isOnCapture(pointer.x, pointer.y)
+            ? 'grab'
+            : 'default';
         return;
       }
 
@@ -249,6 +290,9 @@ export function useAnnotationInteraction({
         }
       }
 
+      if (modeRef.current === 'capture') {
+        canvas.style.cursor = 'grab';
+      }
       modeRef.current = 'idle';
       draftRef.current = null;
       resizeHandleRef.current = null;
@@ -270,6 +314,7 @@ export function useAnnotationInteraction({
       }
     });
 
+    canvas.addEventListener('dblclick', handleDoubleClick);
     canvas.addEventListener('pointerdown', handlePointerDown);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerup', endInteraction);
@@ -278,6 +323,7 @@ export function useAnnotationInteraction({
     return () => {
       unsubscribe();
       canvas.style.cursor = '';
+      canvas.removeEventListener('dblclick', handleDoubleClick);
       canvas.removeEventListener('pointerdown', handlePointerDown);
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerup', endInteraction);
@@ -322,18 +368,11 @@ export function useScreenshotTransformEnabled(
       }
 
       const state = useEditorStore.getState();
-      const frame = getPresetById(state.selectedPresetId, state.customPresets);
-      const layout = computeLayout({
-        screenshot,
-        background: state.background,
-        padding: state.padding,
-        borderRadius: state.borderRadius,
-        shadow: state.shadow,
-        frame,
-        transform: state.transform,
-        annotations: state.annotations,
-        selectedAnnotationId: state.selectedAnnotationId,
-      });
+      const input = selectRenderInput(state);
+      if (!input) {
+        return;
+      }
+      const layout = computeLayout(input);
       const scale = displayToLayoutScale(canvas, layout.canvasWidth);
 
       const dx = (event.clientX - lastPointerRef.current.x) * scale;
@@ -351,7 +390,10 @@ export function useScreenshotTransformEnabled(
       event.preventDefault();
 
       const state = useEditorStore.getState();
-      const frame = getPresetById(state.selectedPresetId, state.customPresets);
+      const input = selectRenderInput(state);
+      if (!input) {
+        return;
+      }
       const transform = state.transform;
       const delta = -event.deltaY * ZOOM_SENSITIVITY;
       const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, transform.scale * (1 + delta)));
@@ -360,17 +402,7 @@ export function useScreenshotTransformEnabled(
         return;
       }
 
-      const layout = computeLayout({
-        screenshot,
-        background: state.background,
-        padding: state.padding,
-        borderRadius: state.borderRadius,
-        shadow: state.shadow,
-        frame,
-        transform,
-        annotations: state.annotations,
-        selectedAnnotationId: state.selectedAnnotationId,
-      });
+      const layout = computeLayout(input);
 
       const pointer = logicalCanvasPointer(
         canvas,
@@ -379,7 +411,10 @@ export function useScreenshotTransformEnabled(
         layout.canvasWidth,
         layout.canvasHeight
       );
-      setTransform(zoomTransformAtPointer(layout, transform, pointer.x, pointer.y, nextScale));
+      const nextLayout = computeLayout({ ...input, transform: { ...transform, scale: nextScale } });
+      setTransform(
+        zoomTransformAtPointer(layout, transform, pointer.x, pointer.y, nextScale, nextLayout)
+      );
     };
 
     const endDrag = (event: PointerEvent) => {

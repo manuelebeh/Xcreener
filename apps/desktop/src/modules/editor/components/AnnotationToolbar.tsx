@@ -1,6 +1,7 @@
 import { Button, Label, Slider, Tooltip, TooltipProvider } from '@xcreener/ui';
 import type { Annotation, BlurMode, EditorTool } from '../annotations/types';
 import { useEditorStore } from '../store';
+import { TextOptions } from './TextOptions';
 import { ToolIcon } from './ToolIcons';
 
 const TOOLS: { id: EditorTool; label: string }[] = [
@@ -28,50 +29,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
   const pushHistory = useEditorStore((s) => s.pushHistory);
 
   if (annotation.type === 'text') {
-    return (
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="space-y-1.5 text-xs">
-          <span className="text-muted">Font size</span>
-          <input
-            type="number"
-            min={12}
-            max={120}
-            value={annotation.fontSize}
-            onFocus={pushHistory}
-            onChange={(event) => {
-              updateAnnotation(annotation.id, { fontSize: Number(event.target.value) });
-            }}
-            className="sg-focus-ring block h-8 w-20 rounded-md border border-border bg-background px-2 text-sm"
-          />
-        </label>
-        <label className="space-y-1.5 text-xs">
-          <span className="text-muted">Color</span>
-          <input
-            type="color"
-            value={annotation.color}
-            onPointerDown={pushHistory}
-            onChange={(event) => {
-              updateAnnotation(annotation.id, { color: event.target.value });
-              updateToolDefaults({ textColor: event.target.value });
-            }}
-            className="sg-focus-ring block h-8 w-12 cursor-pointer rounded-md border border-border"
-          />
-        </label>
-        <label className="space-y-1.5 text-xs">
-          <span className="text-muted">Background</span>
-          <input
-            type="color"
-            value={annotation.backgroundColor ?? '#ffffff'}
-            onPointerDown={pushHistory}
-            onChange={(event) => {
-              updateAnnotation(annotation.id, { backgroundColor: event.target.value });
-              updateToolDefaults({ textBackgroundColor: event.target.value });
-            }}
-            className="sg-focus-ring block h-8 w-12 cursor-pointer rounded-md border border-border"
-          />
-        </label>
-      </div>
-    );
+    return <TextOptions annotation={annotation} />;
   }
 
   if (annotation.type === 'highlight') {

@@ -4,14 +4,14 @@ import type { ContentClass, StyleSuggestion } from './types';
 const STYLE_BY_CLASS: Record<ContentClass, StyleSuggestion> = {
   code: {
     label: 'Code source',
-    background: { type: 'gradient', presetId: 'indigo' },
+    background: { type: 'gradient', presetId: 'candy-grape' },
     padding: 60,
     borderRadius: 12,
     shadow: SHADOW_STRONG,
   },
   ui: {
     label: 'UI web',
-    background: { type: 'gradient', presetId: 'frost' },
+    background: { type: 'gradient', presetId: 'candy-cotton-candy' },
     padding: 40,
     borderRadius: 16,
     shadow: SHADOW_LIGHT,

@@ -9,6 +9,22 @@ describe('collabDocumentStateSchema bounds', () => {
     expect(collabDocumentStateSchema.safeParse(base).success).toBe(true);
   });
 
+  it('keeps a custom gradient and rejects colors the canvas cannot draw', () => {
+    const custom = { from: '#112233', to: '#445566', angle: 45 };
+    const withCustom = (value: unknown) =>
+      collabDocumentStateSchema.safeParse({
+        ...base,
+        background: { type: 'gradient', presetId: 'custom', custom: value },
+      });
+
+    expect(withCustom(custom).data?.background).toEqual({
+      type: 'gradient',
+      presetId: 'custom',
+      custom,
+    });
+    expect(withCustom({ ...custom, from: 'nope' }).success).toBe(false);
+  });
+
   it('accepts a social frame preset', () => {
     const framed = {
       ...base,

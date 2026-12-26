@@ -1,6 +1,7 @@
+import { useShallow } from 'zustand/react/shallow';
 import { computeLayout } from '@/modules/editor/engine/computeLayout';
 import { getPresetById } from '@/modules/editor/engine/presets';
-import { useEditorStore } from '@/modules/editor/store';
+import { selectScene, useEditorStore } from '@/modules/editor/store';
 import { useRedactionScan } from '../hooks/useRedactionScan';
 import { useRedactionStore } from '../store';
 import { detectionColor } from '../types';
@@ -16,6 +17,7 @@ export function RedactionOverlay({ displayScale }: RedactionOverlayProps) {
   const background = useEditorStore((s) => s.background);
   const borderRadius = useEditorStore((s) => s.borderRadius);
   const shadow = useEditorStore((s) => s.shadow);
+  const scene = useEditorStore(useShallow(selectScene));
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const transform = useEditorStore((s) => s.transform);
   const customPresets = useEditorStore((s) => s.customPresets);
@@ -34,6 +36,7 @@ export function RedactionOverlay({ displayScale }: RedactionOverlayProps) {
     padding,
     borderRadius,
     shadow,
+    ...scene,
     frame,
     transform,
     annotations,

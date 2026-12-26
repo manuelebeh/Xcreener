@@ -24,12 +24,12 @@ use commands::{
     capture_overlay_ready, capture_region, capture_scrolling_window_command, capture_window,
     classify_content_command, compress_export_bytes_command, detect_sensitive_data,
     get_capture_overlay_bounds, get_overlay_webview_layout, get_window_at_point_command,
-    hide_capture_overlay, list_monitors_command, list_windows_command, open_path_command,
-    pause_region_recording_command, recognize_text_command, resume_region_recording_command,
-    show_capture_overlay, show_live_capture_overlay, start_capture_command,
-    start_region_recording_command, stash_capture_image, stop_region_recording_command,
-    stop_scrolling_capture_command, take_capture_image, take_overlay_preview,
-    take_recording_thumbnail, verify_entitlement,
+    hide_capture_overlay, list_font_families, list_monitors_command, list_windows_command,
+    open_path_command, pause_region_recording_command, recognize_text_command,
+    resume_region_recording_command, show_capture_overlay, show_live_capture_overlay,
+    start_capture_command, start_region_recording_command, stash_capture_image,
+    stop_region_recording_command, stop_scrolling_capture_command, take_capture_image,
+    take_overlay_preview, take_recording_thumbnail, verify_entitlement,
 };
 use db::{
     captures_delete, captures_get, captures_insert, captures_list, captures_list_by_collection,
@@ -58,7 +58,14 @@ pub fn run() {
     #[cfg(target_os = "windows")]
     windows_dpi::ensure_per_monitor_awareness();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Must be the first plugin: a second launch exits before anything else starts.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        tray::show_main_window(app);
+    }));
+
+    builder
         .manage(db::Db::default())
         .manage(cloud_auth::CloudAuth::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -125,6 +132,7 @@ pub fn run() {
             cancel_region_recording_command,
             open_path_command,
             show_live_capture_overlay,
+            list_font_families,
             list_monitors_command,
             list_windows_command,
             get_window_at_point_command,

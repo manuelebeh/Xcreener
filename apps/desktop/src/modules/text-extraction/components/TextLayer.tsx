@@ -1,7 +1,8 @@
 import { mapLineToLayout } from '@xcreener/ocr-core';
+import { useShallow } from 'zustand/react/shallow';
 import { computeLayout } from '@/modules/editor/engine/computeLayout';
 import { getPresetById } from '@/modules/editor/engine/presets';
-import { useEditorStore } from '@/modules/editor/store';
+import { selectScene, useEditorStore } from '@/modules/editor/store';
 import { useTextExtractionStore } from '../store';
 
 const FONT_FAMILY = 'system-ui, -apple-system, sans-serif';
@@ -33,6 +34,7 @@ export function TextLayer({ displayScale }: TextLayerProps) {
   const background = useEditorStore((s) => s.background);
   const borderRadius = useEditorStore((s) => s.borderRadius);
   const shadow = useEditorStore((s) => s.shadow);
+  const scene = useEditorStore(useShallow(selectScene));
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const transform = useEditorStore((s) => s.transform);
   const customPresets = useEditorStore((s) => s.customPresets);
@@ -49,6 +51,7 @@ export function TextLayer({ displayScale }: TextLayerProps) {
     padding,
     borderRadius,
     shadow,
+    ...scene,
     frame: getPresetById(selectedPresetId, customPresets),
     transform,
     annotations: [],

@@ -14,8 +14,18 @@ export interface TemplateStyle {
   frame: FramePreset | null;
 }
 
+const customGradientSchema = z.object({
+  from: z.string().regex(/^#[0-9a-f]{6}$/i),
+  to: z.string().regex(/^#[0-9a-f]{6}$/i),
+  angle: z.number().min(0).max(360),
+});
+
 const backgroundSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('gradient'), presetId: z.string().min(1) }),
+  z.object({
+    type: z.literal('gradient'),
+    presetId: z.string().min(1),
+    custom: customGradientSchema.optional(),
+  }),
   z.object({ type: z.literal('solid'), color: z.string().min(1) }),
   z.object({
     type: z.literal('image'),

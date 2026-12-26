@@ -37,6 +37,13 @@ export interface TextAnnotation {
   fontSize: number;
   color: string;
   backgroundColor: string | null;
+  /** 400 when unset. */
+  fontWeight?: number;
+  italic?: boolean;
+  /** `left` when unset. Also which point of the block `x` refers to. */
+  align?: 'left' | 'center' | 'right';
+  /** Set on a template's own texts, so another template replaces them. */
+  slot?: string;
 }
 
 export interface RectAnnotation {

@@ -30,6 +30,10 @@ export function captureFullscreen(displayId: number) {
   return invoke<ArrayBuffer>('capture_fullscreen', { displayId });
 }
 
+export function listFontFamilies() {
+  return invoke<string[]>('list_font_families');
+}
+
 export function listMonitors() {
   return invoke<MonitorInfo[]>('list_monitors_command');
 }

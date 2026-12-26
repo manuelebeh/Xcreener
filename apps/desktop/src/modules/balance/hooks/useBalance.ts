@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { moveAnnotation } from '@/modules/editor/annotations/resize';
 import { computeLayout } from '@/modules/editor/engine/computeLayout';
 import { getPresetById } from '@/modules/editor/engine/presets';
-import { useEditorStore } from '@/modules/editor/store';
+import { selectScene, useEditorStore } from '@/modules/editor/store';
 import { screenshotToPngBytes } from '@/modules/redaction/utils/screenshotToPngBytes';
 import { analyzeContent } from '@/tauri/commands';
 import { type BalanceState, useBalanceStore } from '../store';
@@ -26,6 +26,7 @@ function placeOnCanvas(bitmap: ImageBitmap, origin: PlacedBitmap['origin']): Pla
     padding: editor.padding,
     borderRadius: editor.borderRadius,
     shadow: editor.shadow,
+    ...selectScene(editor),
     frame: getPresetById(editor.selectedPresetId, editor.customPresets),
     transform: editor.transform,
     annotations: [],
@@ -120,7 +121,12 @@ export function useBalance() {
       editor.replaceScreenshot(bitmap);
       if (shift.x !== 0 || shift.y !== 0) {
         editor.setAnnotations(
-          editor.annotations.map((annotation) => moveAnnotation(annotation, shift.x, shift.y))
+          // Template texts are placed on the canvas, not on the content being recentered.
+          editor.annotations.map((annotation) =>
+            annotation.type === 'text' && annotation.slot
+              ? annotation
+              : moveAnnotation(annotation, shift.x, shift.y)
+          )
         );
       }
     },

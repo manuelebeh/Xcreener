@@ -26,7 +26,7 @@ export interface StoredCustomPreset {
 
 function serializeBackground(background: BackgroundConfig): SerializableBackground {
   if (background.type === 'gradient') {
-    return { type: 'gradient', presetId: background.presetId };
+    return background;
   }
   if (background.type === 'solid') {
     return { type: 'solid', color: background.color };

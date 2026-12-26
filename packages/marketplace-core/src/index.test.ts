@@ -13,6 +13,21 @@ describe('marketplace-core', () => {
     expect(style.padding).toBe(32);
   });
 
+  it('keeps a custom gradient and rejects colors the canvas cannot draw', () => {
+    const custom = { from: '#112233', to: '#445566', angle: 45 };
+    const parse = (value: unknown) =>
+      templateStyleSchema.safeParse({
+        background: { type: 'gradient', presetId: 'custom', custom: value },
+        padding: 32,
+        borderRadius: 12,
+        shadow: { opacity: 0.3, blur: 24, offsetX: 0, offsetY: 8, color: '#000' },
+        frame: null,
+      });
+
+    expect(parse(custom).data?.background).toMatchObject({ custom });
+    expect(parse({ ...custom, to: 'nope' }).success).toBe(false);
+  });
+
   it('slugifies titles', () => {
     expect(slugifyTemplateTitle('Dark Code Theme!')).toBe('dark-code-theme');
   });

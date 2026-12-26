@@ -15,14 +15,27 @@ describe('presetSchemas', () => {
     });
   });
 
+  it('round-trips a custom gradient and rejects colors the canvas cannot draw', () => {
+    const background = {
+      type: 'gradient' as const,
+      presetId: 'custom',
+      custom: { from: '#112233', to: '#445566', angle: 45 },
+    };
+    expect(parseStoredBackground(serializeStoredBackground(background))).toEqual(background);
+
+    const invalid = { ...background, custom: { ...background.custom, from: 'nope' } };
+    expect(parseStoredBackground(JSON.stringify(invalid)).type).toBe('gradient');
+    expect(parseStoredBackground(JSON.stringify(invalid))).not.toHaveProperty('custom');
+  });
+
   it('falls back for invalid background JSON', () => {
     expect(parseStoredBackground('{"type":"image"}')).toEqual({
       type: 'gradient',
-      presetId: 'xcreener-brand',
+      presetId: 'candy-sherbet',
     });
     expect(parseStoredBackground('not-json')).toEqual({
       type: 'gradient',
-      presetId: 'xcreener-brand',
+      presetId: 'candy-sherbet',
     });
   });
 
