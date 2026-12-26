@@ -18,6 +18,7 @@ permissions = [
   "allow-cancel-region-recording-command",
   "allow-open-path-command",
   "allow-show-live-capture-overlay",
+  "allow-list-font-families",
   "allow-list-monitors-command",
   "allow-list-windows-command",
   "allow-get-window-at-point-command",

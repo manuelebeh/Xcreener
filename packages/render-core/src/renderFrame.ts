@@ -4,6 +4,8 @@ import { drawAnnotations } from './drawAnnotations';
 import { drawBackground } from './drawBackground';
 import { drawBlurMasks } from './drawBlurMasks';
 import { drawGlassBorder, glassOuterRect } from './drawGlassBorder';
+import { drawMockup } from './drawMockup';
+import { drawPattern } from './drawPattern';
 import { drawScreenshot } from './drawScreenshot';
 import { drawSelectionHandles } from './drawSelectionHandles';
 import { drawShadow } from './drawShadow';
@@ -28,23 +30,42 @@ export function renderFrame(
 
   drawBackground(ctx, input.background, layout.canvasWidth, layout.canvasHeight);
 
+  drawPattern(
+    ctx,
+    input.backgroundPattern,
+    input.background,
+    layout.canvasWidth,
+    layout.canvasHeight
+  );
+
   const screenshotRect = {
     ...layout.screenshot,
   };
 
-  // With a glass bezel the shadow is cast by the bezel's outline, not by the capture.
-  const outline = glassOuterRect(screenshotRect, input.borderRadius, input.glassBorder);
-  drawShadow(ctx, outline.rect, outline.radius, input.shadow);
-  drawScreenshot(ctx, input.screenshot, screenshotRect, input.borderRadius);
-  drawGlassBorder(
-    ctx,
-    screenshotRect,
-    input.borderRadius,
-    input.glassBorder,
-    layout.canvasWidth,
-    layout.canvasHeight,
-    pixelRatio
-  );
+  if (input.mockup && input.mockup.style !== 'none') {
+    drawMockup(
+      ctx,
+      input.screenshot,
+      screenshotRect,
+      input.borderRadius,
+      input.shadow,
+      input.mockup
+    );
+  } else {
+    // With a glass bezel the shadow is cast by the bezel's outline, not by the capture.
+    const outline = glassOuterRect(screenshotRect, input.borderRadius, input.glassBorder);
+    drawShadow(ctx, outline.rect, outline.radius, input.shadow);
+    drawScreenshot(ctx, input.screenshot, screenshotRect, input.borderRadius);
+    drawGlassBorder(
+      ctx,
+      screenshotRect,
+      input.borderRadius,
+      input.glassBorder,
+      layout.canvasWidth,
+      layout.canvasHeight,
+      pixelRatio
+    );
+  }
 
   drawBlurMasks(ctx, input.annotations, layout.canvasWidth, layout.canvasHeight, pixelRatio);
 

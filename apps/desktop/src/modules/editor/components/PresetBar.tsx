@@ -8,11 +8,13 @@ import {
   SOCIAL_NETWORKS,
   SOCIAL_PRESETS,
   STANDARD_PRESETS,
+  STORE_PRESETS,
 } from '../engine/presets';
 import { useEditorStore } from '../store';
 import type { FramePreset } from '../types';
 import { PresetPicker } from './PresetPicker';
 import { SocialIcon } from './SocialIcons';
+import { TemplatePicker } from './TemplatePicker';
 
 function formatSize(preset: FramePreset) {
   return `${preset.width}×${preset.height}`;
@@ -111,6 +113,33 @@ function NetworkButton({
   );
 }
 
+function StoreButton({
+  selectedPresetId,
+  onSelect,
+}: {
+  selectedPresetId: string | null;
+  onSelect: (presetId: string) => void;
+}) {
+  const isActive = STORE_PRESETS.some((preset) => preset.id === selectedPresetId);
+
+  return (
+    <Dropdown
+      modal={false}
+      trigger={
+        <BarButton aria-label="Store and web formats" isActive={isActive}>
+          Stores
+        </BarButton>
+      }
+      items={STORE_PRESETS.map((preset) => ({
+        label: preset.name,
+        value: preset.id,
+        hint: formatSize(preset),
+      }))}
+      onSelect={onSelect}
+    />
+  );
+}
+
 export function PresetBar({ embedded = false }: { embedded?: boolean }) {
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const setPreset = useEditorStore((s) => s.setPreset);
@@ -118,7 +147,9 @@ export function PresetBar({ embedded = false }: { embedded?: boolean }) {
   const standardWithoutFree = STANDARD_PRESETS.filter((p) => p.id !== FREE_PRESET_ID);
   const freePreset = STANDARD_PRESETS.find((p) => p.id === FREE_PRESET_ID);
   const isFree = selectedPresetId === null;
-  const selectedSocial = SOCIAL_PRESETS.find((p) => p.id === selectedPresetId);
+  const selectedSized = [...SOCIAL_PRESETS, ...STORE_PRESETS].find(
+    (p) => p.id === selectedPresetId
+  );
 
   const content = (
     <div className="flex w-full flex-wrap items-center gap-1.5" data-testid="preset-bar">
@@ -132,6 +163,7 @@ export function PresetBar({ embedded = false }: { embedded?: boolean }) {
           onSelect={setPreset}
         />
       ))}
+      <StoreButton selectedPresetId={selectedPresetId} onSelect={setPreset} />
 
       <div className="mx-0.5 h-5 w-px bg-border" aria-hidden="true" />
 
@@ -152,13 +184,14 @@ export function PresetBar({ embedded = false }: { embedded?: boolean }) {
         />
       ) : null}
 
-      {selectedSocial ? (
+      {selectedSized ? (
         <span className="w-full text-xs text-muted tabular-nums">
-          {getPresetLabel(selectedSocial)} · {formatSize(selectedSocial)}
+          {getPresetLabel(selectedSized)} · {formatSize(selectedSized)}
         </span>
       ) : null}
 
-      <div className="mt-1 w-full">
+      <div className="mt-1 w-full space-y-1.5">
+        <TemplatePicker />
         <PresetPicker />
       </div>
     </div>

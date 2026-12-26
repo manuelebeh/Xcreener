@@ -1,4 +1,4 @@
-import { getGradientPreset } from '@xcreener/editor-core';
+import { type GradientPreset, resolveGradient } from '@xcreener/editor-core';
 import type { RenderBackgroundConfig } from './types';
 
 function drawCoverImage(
@@ -17,13 +17,56 @@ function drawCoverImage(
   ctx.drawImage(image, x, y, drawWidth, drawHeight);
 }
 
-function drawLinearGradientBackground(
+function drawMeshBackground(
   ctx: CanvasRenderingContext2D,
-  presetId: string,
+  mesh: NonNullable<GradientPreset['mesh']>,
   width: number,
   height: number
 ): void {
-  const preset = getGradientPreset(presetId);
+  ctx.fillStyle = mesh.base;
+  ctx.fillRect(0, 0, width, height);
+
+  // As in CSS, the first blob listed ends up on top.
+  for (const blob of [...mesh.blobs].reverse()) {
+    const cx = blob.x * width;
+    const cy = blob.y * height;
+    const farthest = Math.hypot(
+      Math.max(Math.abs(cx), Math.abs(width - cx)),
+      Math.max(Math.abs(cy), Math.abs(height - cy))
+    );
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, blob.radius * farthest);
+    gradient.addColorStop(0, blob.color);
+    gradient.addColorStop(1, `${blob.color}00`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+}
+
+/** Whether dark ink reads better than white on this background. */
+export function isLightBackground(background: RenderBackgroundConfig): boolean {
+  if (background.type === 'image') {
+    return false;
+  }
+  let colors: string[];
+  if (background.type === 'solid') {
+    colors = [background.color];
+  } else {
+    const preset = resolveGradient(background);
+    colors = preset.mesh ? [preset.mesh.base] : preset.stops.map((stop) => stop.color);
+  }
+  const luminance = colors.map((color) => {
+    const value = Number.parseInt(color.slice(1), 16);
+    return 0.299 * (value >> 16) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255);
+  });
+  return luminance.reduce((sum, l) => sum + l, 0) / luminance.length > 150;
+}
+
+function drawLinearGradientBackground(
+  ctx: CanvasRenderingContext2D,
+  preset: GradientPreset,
+  width: number,
+  height: number
+): void {
   const radians = (preset.angle * Math.PI) / 180;
   const halfWidth = width / 2;
   const halfHeight = height / 2;
@@ -49,9 +92,15 @@ export function drawBackground(
   height: number
 ): void {
   switch (background.type) {
-    case 'gradient':
-      drawLinearGradientBackground(ctx, background.presetId, width, height);
+    case 'gradient': {
+      const preset = resolveGradient(background);
+      if (preset.mesh) {
+        drawMeshBackground(ctx, preset.mesh, width, height);
+      } else {
+        drawLinearGradientBackground(ctx, preset, width, height);
+      }
       break;
+    }
     case 'solid':
       ctx.fillStyle = background.color;
       ctx.fillRect(0, 0, width, height);

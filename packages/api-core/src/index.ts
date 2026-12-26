@@ -102,8 +102,18 @@ const frameSchema = z.object({
   network: z.string().max(32).optional(),
 });
 
+const customGradientSchema = z.object({
+  from: z.string().regex(/^#[0-9a-f]{6}$/i),
+  to: z.string().regex(/^#[0-9a-f]{6}$/i),
+  angle: z.number().min(0).max(360),
+});
+
 const backgroundSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('gradient'), presetId: z.string().max(128) }),
+  z.object({
+    type: z.literal('gradient'),
+    presetId: z.string().max(128),
+    custom: customGradientSchema.optional(),
+  }),
   z.object({ type: z.literal('solid'), color: z.string().max(64) }),
   z.object({ type: z.literal('image'), sourceId: z.string().max(128).nullable() }),
 ]);

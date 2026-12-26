@@ -1,11 +1,18 @@
-import type { GradientPreset } from './types';
+import { CANDY_GRADIENTS, CANDY_MESHES, CANDY_SOLIDS } from './candyBackgrounds';
+import type { BackgroundConfig, GradientPreset } from './types';
 
-export const DEFAULT_GRADIENT_PRESET_ID = 'xcreener-brand';
+export const DEFAULT_GRADIENT_PRESET_ID = 'candy-sherbet';
 
-export const DEFAULT_SOLID_COLOR = '#ede8e0';
+export const DEFAULT_SOLID_COLOR = '#f6eee2';
 
-const FALLBACK_PRESET: GradientPreset = {
-  id: DEFAULT_GRADIENT_PRESET_ID,
+/** `presetId` of a gradient whose colors live in the background's `custom` field. */
+export const CUSTOM_GRADIENT_ID = 'custom';
+
+/** Solid colors offered in the pickers. */
+export const SOLID_SWATCHES = CANDY_SOLIDS;
+
+const BRAND_PRESET: GradientPreset = {
+  id: 'xcreener-brand',
   name: 'Xcreener',
   angle: 160,
   stops: [
@@ -14,8 +21,14 @@ const FALLBACK_PRESET: GradientPreset = {
   ],
 };
 
+/**
+ * Every known gradient. The pickers only offer `GRADIENT_SWATCHES`; the others stay because saved
+ * presets, marketplace templates and style suggestions refer to them by id.
+ */
 export const GRADIENT_PRESETS: GradientPreset[] = [
-  FALLBACK_PRESET,
+  ...CANDY_GRADIENTS,
+  ...CANDY_MESHES,
+  BRAND_PRESET,
   {
     id: 'sunset',
     name: 'Sunset',
@@ -526,5 +539,32 @@ export const GRADIENT_PRESETS: GradientPreset[] = [
 ];
 
 export function getGradientPreset(id: string): GradientPreset {
-  return GRADIENT_PRESETS.find((entry) => entry.id === id) ?? FALLBACK_PRESET;
+  // The first preset is the default one.
+  return (GRADIENT_PRESETS.find((entry) => entry.id === id) ??
+    GRADIENT_PRESETS[0]) as GradientPreset;
+}
+
+/** Gradients offered in the pickers. */
+export const GRADIENT_SWATCHES: GradientPreset[] = CANDY_GRADIENTS;
+
+/** Mesh backgrounds offered in the pickers. */
+export const MESH_SWATCHES: GradientPreset[] = CANDY_MESHES;
+
+/** Gradient to draw for a background, whether it is custom or a preset. */
+export function resolveGradient(
+  background: Extract<BackgroundConfig, { type: 'gradient' }>
+): GradientPreset {
+  const { presetId, custom } = background;
+  if (presetId !== CUSTOM_GRADIENT_ID || !custom) {
+    return getGradientPreset(presetId);
+  }
+  return {
+    id: CUSTOM_GRADIENT_ID,
+    name: 'Custom',
+    angle: custom.angle,
+    stops: [
+      { offset: 0, color: custom.from },
+      { offset: 1, color: custom.to },
+    ],
+  };
 }

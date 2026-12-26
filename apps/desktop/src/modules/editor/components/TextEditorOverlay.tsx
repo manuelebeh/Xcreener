@@ -1,5 +1,11 @@
+import { TEXT_LINE_HEIGHT, textFont } from '@xcreener/editor-core';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useEditorStore } from '../store';
+
+function isLightColor(color: string): boolean {
+  const value = Number.parseInt(color.slice(1), 16);
+  return ((value >> 16) & 255) + ((value >> 8) & 255) + (value & 255) > 382;
+}
 
 interface TextEditorOverlayProps {
   request: {
@@ -47,10 +53,16 @@ export function TextEditorOverlay({ request, displayScale, onClose }: TextEditor
 
     if (annotation?.type === 'text') {
       textarea.value = annotation.text;
-      textarea.style.fontFamily = annotation.fontFamily;
-      textarea.style.fontSize = `${annotation.fontSize * displayScale}px`;
+      textarea.style.font = textFont({
+        ...annotation,
+        fontSize: annotation.fontSize * displayScale,
+      });
+      textarea.style.lineHeight = String(TEXT_LINE_HEIGHT);
+      textarea.style.textAlign = annotation.align ?? 'left';
       textarea.style.color = annotation.color;
-      textarea.style.backgroundColor = annotation.backgroundColor ?? 'transparent';
+      // Opaque, so light text stays readable while it is being typed.
+      textarea.style.backgroundColor =
+        annotation.backgroundColor ?? (isLightColor(annotation.color) ? '#14141a' : '#ffffff');
     }
 
     const focusFrame = requestAnimationFrame(() => {
@@ -70,7 +82,8 @@ export function TextEditorOverlay({ request, displayScale, onClose }: TextEditor
   return (
     <textarea
       ref={textareaRef}
-      className="pointer-events-auto absolute z-20 resize-none border border-primary bg-background/90 p-1 outline-none"
+      wrap="off"
+      className="pointer-events-auto absolute z-20 resize-none overflow-hidden border border-primary p-0 outline-none [field-sizing:content]"
       style={{
         left: request.x * displayScale,
         top: request.y * displayScale,

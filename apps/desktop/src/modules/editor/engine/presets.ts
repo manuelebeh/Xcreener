@@ -13,4 +13,5 @@ export {
   SOCIAL_NETWORKS,
   SOCIAL_PRESETS,
   STANDARD_PRESETS,
+  STORE_PRESETS,
 } from '@xcreener/editor-core';

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { getPresetById } from '@/modules/editor/engine/presets';
-import { useEditorStore } from '@/modules/editor/store';
+import { selectScene, useEditorStore } from '@/modules/editor/store';
 import type { RenderInput } from '@/modules/editor/types';
 import { useSettingsStore } from '@/modules/settings/store';
 import { loadWatermarkLogoImage, watermarkFromSettings } from '@/modules/settings/watermark';
@@ -24,7 +24,7 @@ export async function buildRenderInputFromStore(): Promise<RenderInput | null> {
     padding: state.padding,
     borderRadius: state.borderRadius,
     shadow: state.shadow,
-    glassBorder: state.glassBorder,
+    ...selectScene(state),
     frame,
     transform: state.transform,
     annotations: state.annotations,

@@ -19,6 +19,7 @@ import { Canvas } from './Canvas';
 import { EditorSection, EditorToolsPanel } from './EditorSection';
 import { PresetBar } from './PresetBar';
 import { StyleBar } from './StyleBar';
+import { TitleBar } from './TitleBar';
 
 export function EditorView() {
   useCustomPresetsLoader();
@@ -64,6 +65,9 @@ export function EditorView() {
               </EditorSection>
               <EditorSection title="Style" testId="style-bar-section">
                 <StyleBar embedded marginControls={<BalanceBar embedded />} />
+              </EditorSection>
+              <EditorSection title="Titles" testId="title-section">
+                <TitleBar />
               </EditorSection>
               <EditorSection title="Text" testId="text-section">
                 <div className="space-y-5">

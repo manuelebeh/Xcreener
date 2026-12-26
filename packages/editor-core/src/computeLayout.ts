@@ -1,6 +1,6 @@
+import { mockupInsets } from './mockup';
 import type {
   ComputedLayout,
-  LayoutRect,
   RenderInput,
   ScreenshotDimensions,
   ScreenshotTransform,
@@ -11,7 +11,9 @@ export function zoomTransformAtPointer(
   transform: ScreenshotTransform,
   pointerX: number,
   pointerY: number,
-  nextScale: number
+  nextScale: number,
+  /** Layout at `nextScale` with the same offsets. Needed for framed or edge-aligned captures. */
+  nextLayout?: ComputedLayout
 ): ScreenshotTransform {
   const { content } = layout;
   const centerX = content.x + content.width / 2;
@@ -29,6 +31,15 @@ export function zoomTransformAtPointer(
 
   const focusX = Math.min(1, Math.max(0, (pointerX - current.x) / current.width));
   const focusY = Math.min(1, Math.max(0, (pointerY - current.y) / current.height));
+
+  if (nextLayout) {
+    const next = nextLayout.screenshot;
+    return {
+      scale: nextScale,
+      offsetX: transform.offsetX + pointerX - focusX * next.width - next.x,
+      offsetY: transform.offsetY + pointerY - focusY * next.height - next.y,
+    };
+  }
 
   return {
     scale: nextScale,
@@ -57,81 +68,62 @@ export function autoFramePadding(frame: { width: number; height: number }): numb
   );
 }
 
-function computeContentRect(
-  canvasWidth: number,
-  canvasHeight: number,
-  padding: number
-): LayoutRect {
-  return {
-    x: padding,
-    y: padding,
-    width: Math.max(0, canvasWidth - padding * 2),
-    height: Math.max(0, canvasHeight - padding * 2),
-  };
-}
-
-function computeScreenshotRect(
-  screenshot: ScreenshotDimensions,
-  content: LayoutRect,
-  transform: ScreenshotTransform,
-  frameMode: boolean
-): LayoutRect {
-  const { scale, offsetX, offsetY } = transform;
-
-  if (!frameMode) {
-    const baseWidth = screenshot.width;
-    const baseHeight = screenshot.height;
-    const destWidth = baseWidth * scale;
-    const destHeight = baseHeight * scale;
-    const centerX = content.x + content.width / 2;
-    const centerY = content.y + content.height / 2;
-
-    return {
-      x: centerX - destWidth / 2 + offsetX,
-      y: centerY - destHeight / 2 + offsetY,
-      width: destWidth,
-      height: destHeight,
-    };
+/** Position of the framed capture on one axis: flush with an edge, or centered. */
+function alignAxis(
+  align: -1 | 0 | 1,
+  areaStart: number,
+  areaSize: number,
+  padding: number,
+  size: number
+): number {
+  if (align === -1) {
+    return areaStart;
   }
-
-  const fitScale = Math.min(content.width / screenshot.width, content.height / screenshot.height);
-  const baseWidth = screenshot.width * fitScale;
-  const baseHeight = screenshot.height * fitScale;
-  const destWidth = baseWidth * scale;
-  const destHeight = baseHeight * scale;
-  const centerX = content.x + content.width / 2;
-  const centerY = content.y + content.height / 2;
-
-  return {
-    x: centerX - destWidth / 2 + offsetX,
-    y: centerY - destHeight / 2 + offsetY,
-    width: destWidth,
-    height: destHeight,
-  };
+  if (align === 1) {
+    return areaStart + areaSize - size;
+  }
+  return areaStart + padding + (areaSize - padding * 2 - size) / 2;
 }
 
 export function computeLayout(input: RenderInput): ComputedLayout {
   const { screenshot, padding, frame, transform } = input;
   const frameMode = frame !== null && frame.aspectRatio !== 'free';
+  const style = input.mockup?.style ?? 'none';
+  const align = input.alignment ?? { x: 0, y: 0 };
 
-  let canvasWidth: number;
-  let canvasHeight: number;
+  // The frame's size for a screenshot at scale 1.
+  const insets = mockupInsets(style, screenshot.width, input.mockup?.bezel);
+  const naturalWidth = screenshot.width + insets.left + insets.right;
+  const naturalHeight = screenshot.height + insets.top + insets.bottom;
 
-  if (frameMode && frame) {
-    canvasWidth = frame.width;
-    canvasHeight = frame.height;
-  } else {
-    canvasWidth = screenshot.width + padding * 2;
-    canvasHeight = screenshot.height + padding * 2;
-  }
+  const canvasWidth = frameMode && frame ? frame.width : Math.round(naturalWidth + padding * 2);
+  const canvasHeight = frameMode && frame ? frame.height : Math.round(naturalHeight + padding * 2);
 
-  const content = computeContentRect(canvasWidth, canvasHeight, padding);
-  const screenshotRect = computeScreenshotRect(screenshot, content, transform, frameMode);
+  const content = {
+    x: padding,
+    y: padding,
+    width: Math.max(0, canvasWidth - padding * 2),
+    height: Math.max(0, canvasHeight - padding * 2),
+  };
+
+  const fit = frameMode
+    ? Math.min(content.width / naturalWidth, content.height / naturalHeight)
+    : 1;
+  const scale = fit * transform.scale;
+  const width = screenshot.width * scale;
+  const height = screenshot.height * scale;
+  const x = alignAxis(align.x, 0, canvasWidth, padding, naturalWidth * scale);
+  const y = alignAxis(align.y, 0, canvasHeight, padding, naturalHeight * scale);
 
   return {
     canvasWidth,
     canvasHeight,
     content,
-    screenshot: screenshotRect,
+    screenshot: {
+      x: x + insets.left * scale + transform.offsetX,
+      y: y + insets.top * scale + transform.offsetY,
+      width,
+      height,
+    },
   };
 }

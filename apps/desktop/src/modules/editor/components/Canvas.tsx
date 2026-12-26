@@ -19,7 +19,7 @@ import {
 import { useBeautifyRender } from '../hooks/useBeautifyRender';
 import { useEditorShortcuts } from '../hooks/useEditorShortcuts';
 import { useViewZoomShortcuts } from '../hooks/useViewZoomShortcuts';
-import { useEditorStore } from '../store';
+import { selectScene, useEditorStore } from '../store';
 import type { RenderInput } from '../types';
 import { TextEditorOverlay } from './TextEditorOverlay';
 import { ZoomMenu } from './ZoomMenu';
@@ -33,7 +33,7 @@ export function Canvas() {
   const background = useEditorStore((s) => s.background);
   const borderRadius = useEditorStore((s) => s.borderRadius);
   const shadow = useEditorStore((s) => s.shadow);
-  const glassBorder = useEditorStore((s) => s.glassBorder);
+  const scene = useEditorStore(useShallow(selectScene));
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const transform = useEditorStore((s) => s.transform);
   const viewZoom = useEditorStore((s) => s.viewZoom);
@@ -105,7 +105,7 @@ export function Canvas() {
       padding,
       borderRadius,
       shadow,
-      glassBorder,
+      ...scene,
       frame,
       transform,
       annotations,
@@ -119,7 +119,7 @@ export function Canvas() {
     padding,
     borderRadius,
     shadow,
-    glassBorder,
+    scene,
     frame,
     transform,
     annotations,
@@ -232,7 +232,7 @@ export function Canvas() {
     ? `${layout.canvasWidth} × ${layout.canvasHeight}px · final render`
     : null;
 
-  const presetLabel = frame ? getPresetLabel(frame) : 'Free';
+  const presetLabel = frame ? getPresetLabel(frame) : 'Auto';
 
   return (
     <section className="flex h-full min-h-0 w-full flex-col" aria-label="Export preview">

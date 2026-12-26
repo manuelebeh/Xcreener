@@ -1,4 +1,4 @@
-import type { Annotation } from '@xcreener/editor-core';
+import { type Annotation, TEXT_LINE_HEIGHT, textBlock, textFont } from '@xcreener/editor-core';
 
 function drawArrowHead(
   ctx: CanvasRenderingContext2D,
@@ -29,23 +29,26 @@ function drawTextAnnotation(
   ctx: CanvasRenderingContext2D,
   annotation: Extract<Annotation, { type: 'text' }>
 ): void {
-  ctx.font = `${annotation.fontSize}px ${annotation.fontFamily}`;
+  const block = textBlock(annotation);
+  ctx.font = textFont(annotation);
   ctx.textBaseline = 'top';
+  ctx.textAlign = annotation.align ?? 'left';
 
   if (annotation.backgroundColor) {
-    const metrics = ctx.measureText(annotation.text || ' ');
-    const padding = 4;
+    const padding = Math.max(4, annotation.fontSize * 0.15);
     ctx.fillStyle = annotation.backgroundColor;
     ctx.fillRect(
-      annotation.x - padding,
-      annotation.y - padding,
-      metrics.width + padding * 2,
-      annotation.fontSize * 1.2 + padding * 2
+      block.left - padding,
+      block.top - padding,
+      block.width + padding * 2,
+      annotation.fontSize * block.lines.length * TEXT_LINE_HEIGHT + padding * 2
     );
   }
 
   ctx.fillStyle = annotation.color;
-  ctx.fillText(annotation.text, annotation.x, annotation.y);
+  block.lines.forEach((line, index) => {
+    ctx.fillText(line, annotation.x, annotation.y + annotation.fontSize * TEXT_LINE_HEIGHT * index);
+  });
 }
 
 export function drawAnnotations(ctx: CanvasRenderingContext2D, annotations: Annotation[]): void {

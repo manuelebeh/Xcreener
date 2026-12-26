@@ -1,8 +1,11 @@
+import { isLightBackground } from '@xcreener/render-core';
 import { create } from 'zustand';
+import { createTextAnnotation } from './annotations/create';
 import type { Annotation, EditorTool, ToolDefaults } from './annotations/types';
 import { DEFAULT_TOOL_DEFAULTS, HISTORY_MAX } from './annotations/types';
 import { cloneAnnotations } from './annotations/utils';
 import { autoPadding, computeLayout } from './engine/computeLayout';
+import { followScene } from './engine/followScene';
 import { DEFAULT_GRADIENT_PRESET_ID, DEFAULT_SOLID_COLOR } from './engine/gradients';
 import {
   FREE_PRESET_ID,
@@ -11,17 +14,24 @@ import {
   getPresetStyleDefaults,
   resolvePresetPadding,
 } from './engine/presets';
+import { type Template, templateTexts } from './engine/templates';
 import type {
+  Alignment,
   BackgroundConfig,
+  BackgroundPattern,
   FramePreset,
   GlassBorderConfig,
+  MockupConfig,
+  RenderInput,
   ScreenshotTransform,
   ShadowConfig,
 } from './types';
 import {
+  DEFAULT_ALIGNMENT,
   DEFAULT_BACKGROUND,
   DEFAULT_BORDER_RADIUS,
   DEFAULT_GLASS_BORDER,
+  DEFAULT_MOCKUP,
   DEFAULT_SHADOW,
   DEFAULT_TRANSFORM,
 } from './types';
@@ -62,6 +72,39 @@ function computeInitialTransform(
   return fitTransform(screenshot, layout.content);
 }
 
+/** What surrounds the screenshot, beyond background, padding and shadow. */
+const SCENE_DEFAULTS = {
+  glassBorder: DEFAULT_GLASS_BORDER,
+  mockup: DEFAULT_MOCKUP,
+  backgroundPattern: 'none' as BackgroundPattern,
+  alignment: DEFAULT_ALIGNMENT,
+};
+
+/** The scene fields every render input needs. */
+export function selectScene(state: EditorState) {
+  const { glassBorder, mockup, backgroundPattern, alignment } = state;
+  return { glassBorder, mockup, backgroundPattern, alignment };
+}
+
+/** The current composition as a render input; null before a capture is open. */
+export function selectRenderInput(state: EditorState): RenderInput | null {
+  if (!state.screenshot) {
+    return null;
+  }
+  return {
+    screenshot: state.screenshot,
+    background: state.background,
+    padding: state.padding,
+    borderRadius: state.borderRadius,
+    shadow: state.shadow,
+    ...selectScene(state),
+    frame: getPresetById(state.selectedPresetId, state.customPresets),
+    transform: state.transform,
+    annotations: state.annotations,
+    selectedAnnotationId: null,
+  };
+}
+
 function emptyHistory() {
   return { past: [] as Annotation[][], future: [] as Annotation[][] };
 }
@@ -76,6 +119,9 @@ interface EditorState {
   borderRadius: number;
   shadow: ShadowConfig;
   glassBorder: GlassBorderConfig;
+  mockup: MockupConfig;
+  backgroundPattern: BackgroundPattern;
+  alignment: Alignment;
   selectedPresetId: string | null;
   transform: ScreenshotTransform;
   /** On-screen zoom of the preview as a fraction of export size; null fits the stage. */
@@ -96,6 +142,13 @@ interface EditorState {
   setBorderRadius: (borderRadius: number) => void;
   updateShadow: (shadow: Partial<ShadowConfig>) => void;
   updateGlassBorder: (glassBorder: Partial<GlassBorderConfig>) => void;
+  updateMockup: (mockup: Partial<MockupConfig>) => void;
+  setBackgroundPattern: (backgroundPattern: BackgroundPattern) => void;
+  /** Moves the screenshot to an edge or back to the center, dropping any manual drag. */
+  setAlignment: (alignment: Alignment) => void;
+  /** Adds a centered text on the canvas, ready to be moved and restyled. */
+  addTitle: (kind: 'title' | 'subtitle') => void;
+  applyTemplate: (template: Template) => void;
   resetStyle: () => void;
   setPreset: (presetId: string | null) => void;
   setTransform: (transform: Partial<ScreenshotTransform>) => void;
@@ -133,7 +186,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   background: DEFAULT_BACKGROUND,
   borderRadius: DEFAULT_BORDER_RADIUS,
   shadow: DEFAULT_SHADOW,
-  glassBorder: DEFAULT_GLASS_BORDER,
+  ...SCENE_DEFAULTS,
   selectedPresetId: null,
   transform: DEFAULT_TRANSFORM,
   viewZoom: null,
@@ -160,7 +213,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         background: DEFAULT_BACKGROUND,
         borderRadius: DEFAULT_BORDER_RADIUS,
         shadow: DEFAULT_SHADOW,
-        glassBorder: DEFAULT_GLASS_BORDER,
+        ...SCENE_DEFAULTS,
         paddingTouched: false,
         selectedPresetId: null,
         transform: DEFAULT_TRANSFORM,
@@ -179,7 +232,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       background: DEFAULT_BACKGROUND,
       borderRadius: DEFAULT_BORDER_RADIUS,
       shadow: DEFAULT_SHADOW,
-      glassBorder: DEFAULT_GLASS_BORDER,
+      ...SCENE_DEFAULTS,
       padding,
       paddingTouched: false,
       selectedPresetId: null,
@@ -214,6 +267,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         background: {
           type: 'gradient',
           presetId: background.presetId ?? DEFAULT_GRADIENT_PRESET_ID,
+          ...(background.custom && { custom: background.custom }),
         },
       });
       return;
@@ -254,9 +308,78 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       background: DEFAULT_BACKGROUND,
       borderRadius: DEFAULT_BORDER_RADIUS,
       shadow: DEFAULT_SHADOW,
-      glassBorder: DEFAULT_GLASS_BORDER,
+      ...SCENE_DEFAULTS,
       paddingTouched: false,
     }),
+
+  updateMockup: (mockup) => set((state) => ({ mockup: { ...state.mockup, ...mockup } })),
+
+  setBackgroundPattern: (backgroundPattern) => set({ backgroundPattern }),
+
+  setAlignment: (alignment) =>
+    set((state) => ({
+      alignment,
+      transform: { ...state.transform, offsetX: 0, offsetY: 0 },
+    })),
+
+  addTitle: (kind) => {
+    const input = selectRenderInput(get());
+    if (!input) {
+      return;
+    }
+    const { canvasWidth, canvasHeight } = computeLayout(input);
+    const title = kind === 'title';
+    get().pushHistory();
+    get().addAnnotation({
+      ...createTextAnnotation(
+        get().toolDefaults,
+        Math.round(canvasWidth / 2),
+        Math.round(canvasHeight * (title ? 0.04 : 0.12)),
+        title ? 'Your title' : 'Your subtitle'
+      ),
+      fontSize: Math.round(canvasWidth * (title ? 0.05 : 0.028)),
+      fontWeight: title ? 700 : 400,
+      align: 'center',
+      color: isLightBackground(get().background) ? '#14141a' : '#ffffff',
+      backgroundColor: null,
+    });
+    set({ activeTool: 'select' });
+  },
+
+  applyTemplate: (template) => {
+    get().pushHistory();
+    // Sets the canvas size first: it resets radius, shadow and transform.
+    get().setPreset(template.presetId);
+    get().updateBackground(template.background);
+    set((state) => ({
+      mockup: { style: template.mockup, url: state.mockup.url },
+      glassBorder: { ...state.glassBorder, enabled: false },
+      backgroundPattern: template.pattern,
+      padding: template.padding,
+      paddingTouched: true,
+      borderRadius: template.borderRadius,
+      alignment: template.alignment,
+      transform: { scale: template.size, offsetX: 0, offsetY: 0 },
+    }));
+
+    const input = selectRenderInput(get());
+    if (!input) {
+      return;
+    }
+    const { canvasWidth, canvasHeight } = computeLayout(input);
+    const previous = get().annotations.filter((a) => a.type === 'text' && a.slot);
+    set({
+      annotations: [
+        ...get().annotations.filter((annotation) => !previous.includes(annotation)),
+        ...templateTexts(
+          template,
+          { width: canvasWidth, height: canvasHeight },
+          previous.filter((a) => a.type === 'text')
+        ),
+      ],
+      selectedAnnotationId: null,
+    });
+  },
 
   setPreset: (presetId) => {
     const state = get();
@@ -452,3 +575,43 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 }));
+
+/** What can move the capture or resize the canvas. */
+const PLACEMENT_KEYS = [
+  'padding',
+  'transform',
+  'alignment',
+  'mockup',
+  'selectedPresetId',
+  'customPresets',
+] as const;
+
+// Blur masks are placed on the canvas, so they have to follow the capture when it moves,
+// in the history too. A new bitmap is Balance's job, which shifts annotations itself.
+useEditorStore.subscribe((state, prev) => {
+  if (!state.screenshot || state.screenshot !== prev.screenshot) {
+    return;
+  }
+  if (PLACEMENT_KEYS.every((key) => state[key] === prev[key])) {
+    return;
+  }
+  const newCanvas = state.selectedPresetId !== prev.selectedPresetId;
+  const follows = (annotation: Annotation) =>
+    annotation.type === 'blur' || (newCanvas && annotation.type === 'text');
+  const lists = [state.annotations, ...state.history.past, ...state.history.future];
+  if (!lists.some((list) => list.some(follows))) {
+    return;
+  }
+  const before = selectRenderInput(prev);
+  const after = selectRenderInput(state);
+  if (!before || !after) {
+    return;
+  }
+  const from = computeLayout(before);
+  const to = computeLayout(after);
+  const move = (list: Annotation[]) => followScene(list, from, to, newCanvas);
+  useEditorStore.setState({
+    annotations: move(state.annotations),
+    history: { past: state.history.past.map(move), future: state.history.future.map(move) },
+  });
+});

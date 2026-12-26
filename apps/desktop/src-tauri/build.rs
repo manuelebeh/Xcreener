@@ -27,6 +27,7 @@ const COMMANDS: &[&str] = &[
     "cancel_region_recording_command",
     "open_path_command",
     "show_live_capture_overlay",
+    "list_font_families",
     "list_monitors_command",
     "list_windows_command",
     "get_window_at_point_command",

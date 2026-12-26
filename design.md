@@ -29,7 +29,7 @@ shared tokens from `packages/design-tokens/tokens.json` for this app only
 - **Editor** · two columns: stage left, 320 to 340px inspector right
   - Stage: persistent annotation tool strip (tools, undo, redo; Collaborate popover on the right when signed in to the cloud) on top, capture centered on a darker neutral, status bar below (preset, size, Fit %)
   - Inspector: scrolling collapsible sections, **Export pinned at the foot** and never collapsible
-- **Inspector order** · suggestion banner (only when present) → Annotation options (only when the blur tool or a shape is selected) → Format → Style (Balance "Equal margins" sits under Padding) → Text (copy text, then Sensitive data) → Export
+- **Inspector order** · suggestion banner (only when present) → Annotation options (only when the blur tool, a shape or a text is selected) → Format (size buttons by network, Stores, ratios; Template, saved presets) → Style (Background, Pattern; Padding with Balance "Equal margins", Corner radius; Frame and its options, Size, Position; Liquid glass border when there is no frame; Shadow) → Titles → Text (copy text, then Sensitive data) → Export
 - **No placeholder sections** · a section with nothing to act on is not rendered; actions about sharing rather than the image (collaboration, comments) live in the stage tool strip, not the inspector
 - **Empty state** · no capture: inspector shows one line of guidance, no empty sections
 - **Library / Settings** · scroll inside the window; Library uses a `max-w-5xl` column, Settings a centered `max-w-2xl` column where every section is a `SettingsGroup` (`@/shared/components/SettingsGroup`): 12px label outside, one bordered card of rows (label left, control right)
@@ -63,6 +63,10 @@ Radius: 6px controls, 10px panels. Hairlines 1px. One accent (blue) for selectio
 - **Selects** · native element, `appearance: none` with a drawn chevron (theme.css)
 - **Segmented** · `@/shared/components/Segmented` for mutually exclusive modes
 - **Inspector rhythm** · label to its control 6px (`space-y-1.5`), controls inside a group 16px (`space-y-4`), groups and their hairline 20px on both sides (`space-y-5`, `pt-5`), a note under its control 4 to 8px. Color inputs are 32 x 48px, like buttons and selects
+- **Popup pickers** · templates, frames and fonts are one row showing the current choice (`@/shared/components/PickerDialog`), opening beside the inspector so the preview stays visible. Templates and frames are previewed with the user's own capture. Canvas sizes and backgrounds stay in the inspector, grouped by category
+- **Direct manipulation** · with the Select tool, drag a text or the capture (by its frame or any free spot) and double-click a text to edit it. A template only places ordinary texts and settings, so everything in it can be changed. Blur masks move and resize with the capture
+- **Background picker** · Gradient, Mesh and Solid swatches from shotcandy (`candyBackgrounds.ts`), plus Image. A gradient outside the grid shows up in the custom tile. A custom gradient is two colors and an angle. Pattern (waves, dots, grid, circles) is a faint overlay
+- **Shadow** · one strength slider; blur and drop follow it (`shadowFromStrength`)
 - **Slider rows** · `@/shared/components/SliderField`: label left, live value right, slider below
 - **Primary** · `bg-primary text-primary-foreground`; Secondary · `bg-surface border-border`; Ghost · transparent
 - **Destructive** · deferred delete with undo toast, never `window.confirm`
@@ -147,8 +151,9 @@ aliases, spacing, radius, typography. Do not duplicate here; edit that file.
 
 ## Notes
 
-- Gradient presets in `gradients.ts` are curated warm/neutral - avoid reintroducing
-  template-neon stops (`#667eea`, `#c471f5`, pure `#000000`).
+- Pickers only offer `GRADIENT_SWATCHES`, `MESH_SWATCHES` and `SOLID_SWATCHES`; the
+  older presets in `gradients.ts` resolve saved styles by id. Don't offer them again,
+  and avoid template-neon stops (`#667eea`, `#c471f5`, pure `#000000`).
 - Canvas/render engine may use raw hex for `<input type="color">` - acceptable;
   React chrome must stay on semantic tokens.
 - Visual diversification is **inverted** while this file exists: new pages share

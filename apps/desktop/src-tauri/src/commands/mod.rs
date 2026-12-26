@@ -1,6 +1,7 @@
 mod capture;
 mod classification;
 mod entitlement;
+mod fonts;
 mod image_processing;
 mod ocr;
 mod overlay_layout;
@@ -18,6 +19,7 @@ pub use capture::{
 };
 pub use classification::classify_content_command;
 pub use entitlement::verify_entitlement;
+pub use fonts::list_font_families;
 pub use image_processing::{analyze_content_command, compress_export_bytes_command};
 pub use ocr::recognize_text_command;
 pub use overlay_layout::get_overlay_webview_layout;

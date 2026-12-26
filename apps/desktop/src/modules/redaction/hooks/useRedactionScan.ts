@@ -2,9 +2,7 @@ import type { DetectionKind } from '@xcreener/redaction-core';
 import { useCallback } from 'react';
 import { captureRedactionTriggered } from '@/integrations/posthog/events';
 import type { BlurAnnotation } from '@/modules/editor/annotations/types';
-import { getPresetById } from '@/modules/editor/engine/presets';
-import { useEditorStore } from '@/modules/editor/store';
-import type { RenderInput } from '@/modules/editor/types';
+import { selectRenderInput, useEditorStore } from '@/modules/editor/store';
 import { detectSensitiveData } from '@/tauri/commands';
 import { useRedactionStore } from '../store';
 import type { Detection } from '../types';
@@ -29,27 +27,8 @@ function createDetectionId(): string {
   return crypto.randomUUID();
 }
 
-function buildRenderInput(): RenderInput | null {
-  const state = useEditorStore.getState();
-  if (!state.screenshot) {
-    return null;
-  }
-
-  return {
-    screenshot: state.screenshot,
-    background: state.background,
-    padding: state.padding,
-    borderRadius: state.borderRadius,
-    shadow: state.shadow,
-    frame: getPresetById(state.selectedPresetId, state.customPresets),
-    transform: state.transform,
-    annotations: state.annotations,
-    selectedAnnotationId: null,
-  };
-}
-
 function detectionsToBlurAnnotations(detections: Detection[]): BlurAnnotation[] {
-  const input = buildRenderInput();
+  const input = selectRenderInput(useEditorStore.getState());
   if (!input) {
     return [];
   }

@@ -15,10 +15,63 @@ export interface GradientPreset {
   name: string;
   angle: number;
   stops: GradientStop[];
+  /** Soft color spots over a base color. When set, it is drawn instead of the stops. */
+  mesh?: { base: string; blobs: MeshBlob[] };
+}
+
+export interface MeshBlob {
+  /** Center, as fractions of the canvas. */
+  x: number;
+  y: number;
+  color: string;
+  /** Where the color has faded out, as a fraction of the farthest-corner distance. */
+  radius: number;
+}
+
+/** Window or device drawn around the screenshot. */
+export type MockupStyle =
+  | 'none'
+  | 'macos-light'
+  | 'macos-dark'
+  | 'windows-light'
+  | 'windows-dark'
+  | 'stack-light'
+  | 'stack-dark'
+  | 'phone'
+  | 'tablet'
+  | 'laptop';
+
+export interface MockupConfig {
+  style: MockupStyle;
+  /** Address shown in the title bar of window frames. Empty: no address bar. */
+  url: string;
+  /** `#rrggbb` body or title bar color. Unset: the frame's own. */
+  color?: string;
+  /** Multiplies the frame's thickness. 1 when unset. */
+  bezel?: number;
+  /** Dynamic Island drawn over the top of a phone's screen. */
+  notch?: boolean;
+}
+
+export type BackgroundPattern = 'none' | 'waves' | 'dots' | 'grid' | 'circles';
+
+/** Edge of the canvas the screenshot sticks to on each axis; 0 centers it. */
+export interface Alignment {
+  x: -1 | 0 | 1;
+  y: -1 | 0 | 1;
+}
+
+/** User-picked two-color gradient. Colors are `#rrggbb`. */
+export interface CustomGradient {
+  from: string;
+  to: string;
+  /** Canvas degrees: 0 points right, 90 points down. */
+  angle: number;
 }
 
 export type BackgroundConfig =
-  | { type: 'gradient'; presetId: string }
+  /** `custom` is set only when `presetId` is `CUSTOM_GRADIENT_ID`. */
+  | { type: 'gradient'; presetId: string; custom?: CustomGradient }
   | { type: 'solid'; color: string }
   | { type: 'image'; sourceId: string | null };
 
@@ -120,6 +173,10 @@ export interface RenderInput {
   shadow: ShadowConfig;
   /** Omitted or disabled: no glass bezel. */
   glassBorder?: GlassBorderConfig;
+  /** Window or device frame. Takes the place of the glass bezel. */
+  mockup?: MockupConfig;
+  backgroundPattern?: BackgroundPattern;
+  alignment?: Alignment;
   frame: FramePreset | null;
   transform: ScreenshotTransform;
   annotations: Annotation[];
@@ -128,6 +185,9 @@ export interface RenderInput {
 }
 
 export const DEFAULT_BORDER_RADIUS = 12;
+
+export const DEFAULT_MOCKUP: MockupConfig = { style: 'none', url: '' };
+export const DEFAULT_ALIGNMENT: Alignment = { x: 0, y: 0 };
 
 export const DEFAULT_GLASS_BORDER: GlassBorderConfig = {
   enabled: true,
@@ -144,5 +204,5 @@ export const DEFAULT_SHADOW: ShadowConfig = {
 
 export const DEFAULT_BACKGROUND: BackgroundConfig = {
   type: 'gradient',
-  presetId: 'xcreener-brand',
+  presetId: 'candy-sherbet',
 };

@@ -23,9 +23,9 @@ import {
   computeWatermarkBox,
   fitGpuTextureSize,
   fitPreviewSize,
-  getGradientPreset,
   getResizeHandles,
   type RenderInput,
+  resolveGradient,
   WATERMARK_FONT_SIZE,
   type WatermarkConfig,
   watermarkLabel,
@@ -241,7 +241,7 @@ function SceneContent({ input, image }: { input: RenderInput; image: SkImage }) 
       return <Rect x={0} y={0} width={canvasWidth} height={canvasHeight} color="#1a1a1a" />;
     }
 
-    const preset = getGradientPreset(input.background.presetId);
+    const preset = resolveGradient(input.background);
     const vectors = gradientVectors(preset.angle, canvasWidth, canvasHeight);
     return (
       <Rect x={0} y={0} width={canvasWidth} height={canvasHeight}>

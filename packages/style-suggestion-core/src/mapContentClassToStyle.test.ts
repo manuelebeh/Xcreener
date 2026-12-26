@@ -14,9 +14,9 @@ describe('mapContentClassToStyle', () => {
     }
   });
 
-  it('maps code to indigo gradient with strong shadow', () => {
+  it('maps code to the grape gradient with strong shadow', () => {
     const suggestion = mapContentClassToStyle('code');
-    expect(suggestion.background).toEqual({ type: 'gradient', presetId: 'indigo' });
+    expect(suggestion.background).toEqual({ type: 'gradient', presetId: 'candy-grape' });
     expect(suggestion.padding).toBe(60);
     expect(suggestion.borderRadius).toBe(12);
     expect(suggestion.shadow).toEqual(SHADOW_STRONG);
@@ -24,7 +24,7 @@ describe('mapContentClassToStyle', () => {
 
   it('maps ui to frost gradient with light shadow', () => {
     const suggestion = mapContentClassToStyle('ui');
-    expect(suggestion.background).toEqual({ type: 'gradient', presetId: 'frost' });
+    expect(suggestion.background).toEqual({ type: 'gradient', presetId: 'candy-cotton-candy' });
     expect(suggestion.shadow).toEqual(SHADOW_LIGHT);
   });
 

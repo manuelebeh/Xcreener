@@ -2,7 +2,8 @@ import { spacing } from '@xcreener/design-tokens/tokens.native';
 import {
   DEFAULT_GRADIENT_PRESET_ID,
   DEFAULT_SOLID_COLOR,
-  GRADIENT_PRESETS,
+  GRADIENT_SWATCHES,
+  SOLID_SWATCHES,
 } from '@xcreener/editor-core';
 import { SegmentedControl, Slider, useTheme } from '@xcreener/ui-native';
 import { useState } from 'react';
@@ -57,7 +58,7 @@ export function StyleBar() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.swatches}
         >
-          {GRADIENT_PRESETS.map((preset) => {
+          {GRADIENT_SWATCHES.map((preset) => {
             const selected = background.type === 'gradient' && background.presetId === preset.id;
             const previewColor = preset.stops[0]?.color ?? '#ccc';
             return (
@@ -79,7 +80,7 @@ export function StyleBar() {
         </ScrollView>
       ) : (
         <View style={styles.solidRow}>
-          {[DEFAULT_SOLID_COLOR, '#ffffff', '#1a1a1a', '#2563eb', '#ef4444'].map((color) => (
+          {SOLID_SWATCHES.map((color) => (
             <Pressable
               key={color}
               accessibilityRole="button"
