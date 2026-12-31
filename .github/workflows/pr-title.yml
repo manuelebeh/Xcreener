@@ -1,0 +1,31 @@
+name: PR title
+
+# PRs are squash-merged with the PR title as the commit message, so checking the title is enough to
+# keep main on Conventional Commits.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }} # never inline in the script (injection)
+        run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          pattern="^($types)(\([a-z0-9-]+(,[a-z0-9-]+)*\))?!?: [^[:space:]].*$"
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::The PR title must follow Conventional Commits: type(scope): subject"
+            echo "Allowed types: ${types//|/, }"
+            echo "Examples: feat(desktop): add window capture / fix(api,web): keep share expiry on reload"
+            exit 1
+          fi
