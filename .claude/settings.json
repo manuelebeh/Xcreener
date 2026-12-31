@@ -24,14 +24,19 @@
       "Bash(git clean * -*f*)",
       "Bash(rm -r*)",
       "Bash(rm -R*)",
-      "Bash(rm -f*r*)",
+      "Bash(rm -fr*)",
       "Bash(rm --recursive*)",
       "Bash(rm * -r*)",
       "Bash(rm * --recursive*)",
       "Edit(/test.sh)",
       "Edit(/.claude/hooks/**)",
       "Edit(/.claude/settings.json)",
-      "Edit(/apps/desktop/scripts/check-module-cycles.mjs)"
+      "Edit(/apps/desktop/scripts/check-module-cycles.mjs)",
+      "Edit(/.codex/**)",
+      "Edit(/biome.json)",
+      "Edit(/packages/biome-config/biome.json)",
+      "Edit(/turbo.json)",
+      "Edit(/.github/workflows/**)"
     ]
   },
   "hooks": {
@@ -91,7 +96,7 @@
         "./**/*.keystore"
       ],
       "allowRead": ["./**/.env.example"],
-      "allowWrite":["~/Library/pnpm/store", "~/.cargo/registry", "~/.cargo/git"]
+      "allowWrite": ["~/Library/pnpm/store", "~/.cargo/registry", "~/.cargo/git"]
     },
     "network": {
       "allowLocalBinding": true,

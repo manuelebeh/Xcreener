@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop hook: runs test.sh when the tree changed since the last green run, and sends Claude back to
+# Stop hook for Claude Code and Codex: runs test.sh when the tree changed since the last green run, and sends Claude back to
 # work on failure (exit 2). Gives up after 3 failures in a row so a session can always end.
 max_attempts=3
 cd "${CLAUDE_PROJECT_DIR:?}" || exit 0
@@ -28,6 +28,9 @@ state=$(tree_state)
 if out=$(./test.sh 2>&1); then
   printf '%s\n' "$state" >"$green_file"
   rm -f "$attempts_file"
+  # Shown to the user: the agent edited something that judges its own work.
+  review=$(printf '%s\n' "$out" | sed -n '/^REVIEW:/,/^$/p')
+  [ -z "$review" ] || node -e 'console.log(JSON.stringify({ systemMessage: process.argv[1] }))' "$review"
   exit 0
 fi
 

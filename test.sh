@@ -1,6 +1,6 @@
 #!/bin/sh
 # Single entry point for local checks: format, lint, types and tests.
-# Silent on success except for skipped tests; prints only what failed. Exit code 0 or 1.
+# Silent on success except for skipped tests and edited checks; prints only what failed. Exit code 0 or 1.
 #   ./test.sh         checks for everyday work
 #   ./test.sh --full  also forces the Rust checks, slow GIF test included
 set -u
@@ -71,6 +71,19 @@ if [ -n "$rust_pid" ] && ! wait "$rust_pid"; then
   failed=1
   echo "FAILED: Rust format, clippy or tests"
   cat "$logs/rust.log"
+fi
+
+# Not a failure: a person has to judge whether a test or a check was weakened.
+changed_checks() {
+  base=$(git merge-base HEAD origin/main 2>/dev/null) || return 0
+  git diff --name-status --no-renames --diff-filter=MD "$base" -- \
+    '*.test.ts' '*.test.tsx' '*.test.mjs' '*.spec.ts' '*vitest.config.ts' '*playwright.config.ts' \
+    '*biome.json' '*tsconfig*.json' turbo.json mise.toml test.sh .github/workflows .claude/hooks \
+    .claude/settings.json .codex
+}
+review=$(changed_checks)
+if [ -n "$review" ]; then
+  printf 'REVIEW: existing tests or checks changed since main (M) or were deleted (D):\n%s\n\n' "$review"
 fi
 
 if [ -z "${INTEGRATION_DATABASE_URL:-}" ]; then
