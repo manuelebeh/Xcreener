@@ -1,0 +1,27 @@
+# Project settings for Codex. They load once you trust the project.
+default_permissions = "xcreener"
+
+[permissions.xcreener]
+description = "Edit the repository; no env files, keys or changes to the checks."
+extends = ":workspace"
+
+[permissions.xcreener.filesystem.":workspace_roots"]
+# Exact paths on purpose: a glob such as "**/*.key" also stops Codex on macOS from removing or
+# renaming any directory, which breaks cargo. Add new secret files here.
+".tauri" = "deny"
+"apps/api/.env" = "deny"
+"apps/api/.env.local" = "deny"
+"apps/desktop/.env" = "deny"
+"apps/desktop/.env.local" = "deny"
+"apps/mobile/.env" = "deny"
+"apps/mobile/.env.local" = "deny"
+"apps/web/.env" = "deny"
+"apps/web/.env.local" = "deny"
+# The checks on the agent's work.
+".claude" = "read"
+".github/workflows" = "read"
+"apps/desktop/scripts/check-module-cycles.mjs" = "read"
+"biome.json" = "read"
+"packages/biome-config/biome.json" = "read"
+"test.sh" = "read"
+"turbo.json" = "read"

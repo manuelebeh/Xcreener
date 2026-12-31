@@ -28,7 +28,8 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 - Les fichiers de contrôle sont protégés en écriture sous sandbox. Changer pour une branche où ils diffèrent peut donc échouer depuis l'agent : faites-le vous-même.
 - Le build web lit son fichier d'environnement, il est donc exclu de la sandbox. `docker compose` et `gh` aussi.
 - Un binaire desktop compilé par l'agent n'embarque pas la configuration Auth0, car `build.rs` ne peut plus lire le fichier d'environnement.
-- Ces protections concernent Claude Code. Codex a sa propre configuration.
+- Codex a les mêmes hooks (`.codex/hooks.json`) et son propre profil de permissions (`.codex/config.toml`). Chaque personne doit approuver les hooks une fois avec `/hooks`, puis à chaque changement. Ses fichiers de secrets sont listés un par un : en ajouter un demande une ligne de plus.
+- L'agent peut toujours modifier un test existant ou `package.json`. `test.sh` signale les tests et contrôles modifiés depuis `main` (`REVIEW:`), à une personne de juger.
 
 ## Suites hors de ce chantier
 
