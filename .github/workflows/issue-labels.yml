@@ -1,0 +1,62 @@
+name: Issue labels
+
+# - opened: turns the Area answer of the issue form into a label: "editor: beautify" becomes "area:editor".
+#   Anyone can write the issue body, so only existing area:* labels are ever added.
+# - labeled: status:triage goes away once a maintainer sets the priority (and a bug has a severity).
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  area:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const answer = (context.payload.issue.body ?? '').match(/^### Area\s+([a-z]+):/m);
+            if (!answer) return;
+            const name = `area:${answer[1]}`;
+            const existing = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              ...context.repo,
+              per_page: 100,
+            });
+            if (!existing.some((label) => label.name === name)) return;
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.payload.issue.number,
+              labels: [name],
+            });
+
+  triaged:
+    if: >-
+      github.event.action == 'labeled' &&
+      (startsWith(github.event.label.name, 'priority:') || startsWith(github.event.label.name, 'severity:')) &&
+      contains(github.event.issue.labels.*.name, 'status:triage')
+    # Priority and severity are often set together: run one after the other.
+    concurrency:
+      group: triaged-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const issue_number = context.payload.issue.number;
+            const { data: labels } = await github.rest.issues.listLabelsOnIssue({
+              ...context.repo,
+              issue_number,
+              per_page: 100,
+            });
+            const names = labels.map((label) => label.name);
+            const has = (prefix) => names.some((name) => name.startsWith(prefix));
+            const triaged = has('priority:') && (has('severity:') || !names.includes('type:bug'));
+            if (triaged && names.includes('status:triage')) {
+              await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'status:triage' });
+            }
