@@ -2,6 +2,7 @@ import {
   type BillingStatusResponse,
   type CheckoutSessionResponse,
   isBillableRole,
+  isSubscriptionOpen,
   type WorkspacePlan,
 } from '@xcreener/team-core';
 import { eq } from 'drizzle-orm';
@@ -127,6 +128,10 @@ function isKnownStatus(status: string): status is SubscriptionStatus {
   return (schema.subscriptionStatusEnum.enumValues as readonly string[]).includes(status);
 }
 
+function isPaidStatus(status: string | null | undefined): boolean {
+  return Boolean(status && isKnownStatus(status) && PAID_STATUSES.has(status));
+}
+
 /** Writes plan and subscription from a Stripe subscription. The plan is paid only while the status allows it. */
 async function syncWorkspaceSubscription(
   tx: Transaction,
@@ -158,30 +163,61 @@ async function syncWorkspaceSubscription(
 /**
  * Runs `apply` in one transaction unless a newer Stripe event already updated this workspace.
  * Stripe does not guarantee delivery order, and retries a failed event for days.
+ *
+ * While the stored subscription is open, events about another one are ignored, except a completed
+ * checkout: the customer just paid for it. It is adopted even if it arrives late, because
+ * `subscription` is its current state in Stripe. Once the stored one has ended, any other can
+ * take its place, so an update that arrives before its checkout event is not lost.
  */
 async function applyStripeEvent(
   db: Database,
   workspaceId: string,
   event: Stripe.Event,
+  subscription: Stripe.Subscription,
   apply: (tx: Transaction) => Promise<void>
 ): Promise<void> {
   const eventCreated = new Date(event.created * 1000);
   await db.transaction(async (tx) => {
     const [current] = await tx
-      .select({ lastEventCreated: schema.workspaceSubscriptions.lastEventCreated })
+      .select({
+        lastEventCreated: schema.workspaceSubscriptions.lastEventCreated,
+        stripeSubscriptionId: schema.workspaceSubscriptions.stripeSubscriptionId,
+        status: schema.workspaceSubscriptions.status,
+      })
       .from(schema.workspaceSubscriptions)
       .where(eq(schema.workspaceSubscriptions.workspaceId, workspaceId))
       .limit(1)
       .for('update');
-    if (current?.lastEventCreated && eventCreated < current.lastEventCreated) {
+    const lastEventCreated = current?.lastEventCreated;
+    const isLate = Boolean(lastEventCreated && eventCreated < lastEventCreated);
+    const isOther =
+      Boolean(current?.stripeSubscriptionId) && current?.stripeSubscriptionId !== subscription.id;
+    if (isOther && event.type === 'checkout.session.completed') {
+      const losesPaidPlan = isPaidStatus(current?.status) && !isPaidStatus(subscription.status);
+      if (losesPaidPlan || !isSubscriptionOpen(subscription.status)) {
+        return;
+      }
+    } else if (isLate || (isOther && isSubscriptionOpen(current?.status))) {
       return;
     }
     await apply(tx);
     await tx
       .update(schema.workspaceSubscriptions)
-      .set({ lastEventCreated: eventCreated })
+      .set({ lastEventCreated: isLate ? lastEventCreated : eventCreated })
       .where(eq(schema.workspaceSubscriptions.workspaceId, workspaceId));
   });
+}
+
+/** Asks Stripe before refusing a checkout: a lost webhook would otherwise block it for good. */
+async function hasOpenSubscription(
+  stripe: Stripe,
+  stored: schema.WorkspaceSubscription
+): Promise<boolean> {
+  if (!isSubscriptionOpen(stored.status) || !stored.stripeSubscriptionId) {
+    return isSubscriptionOpen(stored.status);
+  }
+  const subscription = await stripe.subscriptions.retrieve(stored.stripeSubscriptionId);
+  return isSubscriptionOpen(subscription.status);
 }
 
 export async function registerBillingRoutes(app: FastifyInstance, options: BillingRouteOptions) {
@@ -252,6 +288,11 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
         .where(eq(schema.workspaceSubscriptions.workspaceId, workspaceId))
         .limit(1);
       const existingSub = subRows[0];
+      if (existingSub && (await hasOpenSubscription(stripe, existingSub))) {
+        return reply
+          .code(409)
+          .send({ error: 'This workspace already has a subscription. Manage it in billing.' });
+      }
 
       let customerId = existingSub?.stripeCustomerId ?? undefined;
       if (!customerId) {
@@ -359,7 +400,7 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
 
         if (workspaceId && plan && subscriptionId && customerId) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-          await applyStripeEvent(options.db, workspaceId, event, (tx) =>
+          await applyStripeEvent(options.db, workspaceId, event, subscription, (tx) =>
             syncWorkspaceSubscription(tx, workspaceId, subscription, plan)
           );
         }
@@ -374,7 +415,7 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
         }
 
         if (event.type === 'customer.subscription.deleted') {
-          await applyStripeEvent(options.db, workspaceId, event, async (tx) => {
+          await applyStripeEvent(options.db, workspaceId, event, subscription, async (tx) => {
             await tx
               .update(schema.workspaces)
               .set({ plan: 'free', updatedAt: new Date() })
@@ -387,7 +428,7 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
           break;
         }
 
-        await applyStripeEvent(options.db, workspaceId, event, (tx) =>
+        await applyStripeEvent(options.db, workspaceId, event, subscription, (tx) =>
           syncWorkspaceSubscription(tx, workspaceId, subscription)
         );
         break;
@@ -406,7 +447,7 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
         const subscription = await stripe.subscriptions.retrieve(subscriptionId);
         const workspaceId = subscription.metadata?.workspaceId;
         if (workspaceId) {
-          await applyStripeEvent(options.db, workspaceId, event, (tx) =>
+          await applyStripeEvent(options.db, workspaceId, event, subscription, (tx) =>
             syncWorkspaceSubscription(tx, workspaceId, subscription)
           );
         }

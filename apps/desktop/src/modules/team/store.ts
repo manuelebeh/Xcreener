@@ -20,6 +20,7 @@ import {
   listMembers,
   listWorkspaces,
   removeMember,
+  TeamApiError,
   updateBrandKit,
   updateMemberRole,
   updateWorkspace,
@@ -180,8 +181,16 @@ export const useTeamStore = create<TeamState>((set, get) => ({
     if (!workspaceId) {
       throw new Error('No active workspace');
     }
-    const session = await createCheckoutSession(workspaceId, plan);
-    window.open(session.url, '_blank');
+    try {
+      const session = await createCheckoutSession(workspaceId, plan);
+      window.open(session.url, '_blank');
+    } catch (error) {
+      // The workspace already has a subscription: it is changed or settled in the portal.
+      if (!(error instanceof TeamApiError) || error.status !== 409) {
+        throw error;
+      }
+      await openBillingPortalUrl(workspaceId);
+    }
   },
 
   openBillingPortal: async () => {
