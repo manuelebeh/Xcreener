@@ -8,8 +8,7 @@ import {
 } from './render';
 
 export type RenderWorkerResult =
-  | { ok: true; result: RenderExportResult }
-  | { ok: false; reason: 'too_large' };
+  { ok: true; result: RenderExportResult } | { ok: false; reason: 'too_large' };
 
 export default async function render(options: RenderExportOptions): Promise<RenderWorkerResult> {
   try {

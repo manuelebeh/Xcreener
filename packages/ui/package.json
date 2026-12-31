@@ -17,9 +17,9 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@radix-ui/react-dropdown-menu": "^2.2.1",
-    "@radix-ui/react-slider": "^1.6.1",
-    "@radix-ui/react-tooltip": "^1.4.1",
+    "@radix-ui/react-dropdown-menu": "^2.3.3",
+    "@radix-ui/react-slider": "^1.7.3",
+    "@radix-ui/react-tooltip": "^1.5.3",
     "@xcreener/design-tokens": "workspace:*",
     "clsx": "^2.1.1"
   },
@@ -29,19 +29,19 @@
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^11.1.2",
-    "@storybook/react": "^10.6.9",
-    "@storybook/react-vite": "^10.6.9",
+    "@storybook/react": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@xcreener/biome-config": "workspace:*",
     "@xcreener/typescript-config": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^10.6.9",
+    "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "~5.8.3",
-    "vite": "^8.4.0"
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
   }
 }

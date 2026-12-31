@@ -1,13 +1,5 @@
 export type EditorTool =
-  | 'select'
-  | 'move'
-  | 'text'
-  | 'rect'
-  | 'ellipse'
-  | 'arrow'
-  | 'line'
-  | 'highlight'
-  | 'blur';
+  'select' | 'move' | 'text' | 'rect' | 'ellipse' | 'arrow' | 'line' | 'highlight' | 'blur';
 
 export type BlurMode = 'gaussian' | 'pixelate' | 'solid';
 

@@ -1,11 +1,5 @@
 export type IntegrationProvider =
-  | 'slack'
-  | 'notion'
-  | 'linear'
-  | 'github'
-  | 'jira'
-  | 'confluence'
-  | 'msteams';
+  'slack' | 'notion' | 'linear' | 'github' | 'jira' | 'confluence' | 'msteams';
 
 export const INTEGRATION_PROVIDERS: IntegrationProvider[] = [
   'slack',
