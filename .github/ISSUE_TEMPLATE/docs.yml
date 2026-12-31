@@ -1,0 +1,26 @@
+name: Documentation
+description: Missing, wrong or unclear documentation.
+title: "[Docs] "
+labels: ["type:docs", "area:docs", "status:triage"]
+body:
+  - type: input
+    id: document
+    attributes:
+      label: Document
+      description: Path or link of the page.
+      placeholder: docs/guides/desktop-builds.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Quote the section and say what is missing, wrong, outdated or unclear.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change

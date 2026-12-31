@@ -1,7 +1,7 @@
 name: Feature Request
 description: Propose a new feature or improvement for Xcreener
 title: "[Feature] "
-labels: ["enhancement", "triage"]
+labels: ["type:feature", "status:triage"]
 body:
   - type: textarea
     id: problem
@@ -24,31 +24,35 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: Primary Area
+      label: Area
       options:
-        - Desktop - capture
-        - Desktop - editor / beautify
-        - Desktop - export
-        - Desktop - settings / privacy
-        - Desktop - cross-cutting (shell, IPC, SQLite)
-        - Web landing + share viewer (apps/web - TanStack Start)
-        - Mobile (apps/mobile - Expo)
-        - API / cloud (apps/api - Fastify)
-        - Packages (design-tokens, i18n, shared config)
-        - Docs / DX / CI
+        - 'capture: screenshots, recording, OCR'
+        - 'editor: beautify, annotate, redact, export'
+        - 'desktop: menu bar, shortcuts, settings, library, updates'
+        - 'web: landing page and share viewer'
+        - 'mobile: iOS and Android app'
+        - 'api: cloud API, accounts, sharing, billing'
+        - 'plugins: VS Code, Figma, Notion'
+        - 'packages: SDK, UI, design tokens, translations, shared code'
+        - 'ci: workflows, tooling, dependencies'
+        - Not sure
     validations:
       required: true
 
   - type: checkboxes
-    id: architecture
+    id: constraints
     attributes:
-      label: Architecture Alignment
-      description: Confirm where this fits in the current Xcreener monorepo.
+      label: Privacy
+      description: Leave it unticked if you are not sure, and say why above.
       options:
-        - label: Desktop changes will live under `apps/desktop/src/modules/<name>/` (or `shared/`, `db/`, `tauri/`).
-        - label: New Rust logic will go in `src-tauri/src/commands/` with TS wrappers in `src/tauri/commands.ts`.
-        - label: Shared logic placement has been considered (workspace package vs module vs `shared/`).
-        - label: Privacy-first - no cloud upload or telemetry without explicit user action.
+        - label: Nothing leaves the device without an explicit user action.
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this. Wait for a maintainer to agree on the scope before you start.
 
   - type: textarea
     id: alternatives
@@ -66,15 +70,6 @@ body:
         - [ ] ...
         - [ ] ...
         - [ ] ...
-    validations:
-      required: true
-
-  - type: textarea
-    id: sprint
-    attributes:
-      label: Sprint / Phase (optional)
-      description: If you know where this fits in the roadmap, reference a sprint ID (e.g. P1-007, P0-013).
-      placeholder: "Phase 1 - Sprint 1.2 (P1-007) or Phase 0.2 (P0-013)"
 
   - type: textarea
     id: notes

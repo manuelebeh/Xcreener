@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Project README
-    url: https://github.com/manuelebeh/Xcreener#readme
-    about: Setup, mise commands, and monorepo overview.
-  - name: Agent guide (AGENTS.md)
-    url: https://github.com/manuelebeh/Xcreener/blob/main/AGENTS.md
-    about: Stack, architecture, and contribution conventions for agents and contributors.
+  - name: Security vulnerability
+    url: https://github.com/manuelebeh/xcreener/security/policy
+    about: Report it in private. Do not open a public issue.
+  - name: Contributing guide
+    url: https://github.com/manuelebeh/xcreener/blob/main/CONTRIBUTING.md
+    about: Setup, licensing, CLA and pull request rules.
+  - name: Documentation
+    url: https://github.com/manuelebeh/xcreener/blob/main/docs/README.md
+    about: Architecture, decisions and guides.
