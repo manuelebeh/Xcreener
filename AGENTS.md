@@ -4,21 +4,22 @@ Privacy-first screenshot app (capture, beautify, share): Tauri desktop, web, mob
 
 ## Commands
 
-- All checks: `mise run lint && mise run typecheck && mise run test`
+- All checks: `./test.sh`. Silent when green; runs Rust only when Rust or SQLite migrations changed since `main`. `--full` adds the slow GIF test
 - One test file: `pnpm --filter @xcreener/api exec vitest run src/lib/cors.test.ts`; add `-t "name"` for one test
 - Rust, from `apps/desktop/src-tauri`: `cargo test --locked`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo fmt`
-- `mise run test` does not cover Rust. The full Rust suite takes about 3 minutes, mostly one GIF test
+- `mise run test` does not cover Rust. For a fast Rust run, add `-- --skip encodes_ten_second_gif_under_budget`
 - API schema change: `pnpm --filter @xcreener/api db:generate`, then commit the migration and `drizzle/meta`
 
 ## Traps
 
 - 32 API security, Stripe and account-deletion tests are skipped unless `INTEGRATION_DATABASE_URL` points to a migrated, disposable Postgres. A green local run says nothing about them.
-- `apps/web`, `apps/mobile`, `packages/ui` and `packages/ui-native` have no tests. Mobile shares `editor-core`, so check it when you change that package.
+- `apps/web`, `packages/ui` and `packages/ui-native` have no tests, and `apps/mobile` only covers sign-in. Mobile shares `editor-core`, so check it when you change that package.
 - A new Rust command goes in `generate_handler!`, `COMMANDS` in `build.rs` and `permissions/main-window.toml`. If one is missing it compiles, then fails at runtime.
 - `apps/desktop/src/db/migrations/*.sql` is embedded in the Rust binary: run `cargo test` after a change.
 - Desktop modules already have circular imports (`editor` with five others). Do not add new ones or copy the pattern.
 - Six desktop modules have no `index.ts`. Import their `store.ts` or API file; do not add barrels in passing.
 - `apps/web/src/routeTree.gen.ts` is generated. A web build that fails midway truncates it: rerun the build.
+- In the Claude Code sandbox, `pnpm install` offers to wipe `node_modules`. Refuse, and pass `--store-dir ~/Library/pnpm/store` (macOS).
 - The API treats a missing `NODE_ENV` as production.
 
 ## Decisions
@@ -47,6 +48,6 @@ Privacy-first screenshot app (capture, beautify, share): Tauri desktop, web, mob
 
 ## Done
 
-1. Lint, typecheck and tests pass for what you touched, with the command and its output shown.
+1. `./test.sh` exits 0, with the command and its output shown.
 2. Behavior changes have a test.
 3. You listed what you could not verify, including skipped tests.

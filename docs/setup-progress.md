@@ -8,7 +8,7 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 | 0. Rendre la base verte | Terminé | `pnpm audit --prod --audit-level high` en code 0, 88/88 tâches lint, types et tests, `git hook run pre-push` lance les tests |
 | 1. Sécurité | Terminé | Session Claude Code réelle : faux fichier d'environnement, force push, `reset --hard` et suppression récursive refusés. Sous sandbox, Vite reçoit `EPERM` sur son fichier d'environnement et 88/88 tâches passent |
 | 2. Contexte | Terminé | `AGENTS.md` : 142 à 52 lignes. Une seule source de règles par app (`.claude/rules/`). Cursor retiré. ADR 019 et 020 |
-| 3. Vérification de base | À faire | |
+| 3. Vérification de base | Terminé | `./test.sh` : code 0 en 13 s, 8 s avec cache. Code 1 avec trois défauts introduits exprès (facturation, `state` OAuth, format Rust), puis annulés. 17 tests de facturation et 15 de connexion mobile |
 | 4. Garde-fous automatiques | À faire | |
 | 5. Pilotage et revue | À faire | |
 | 6. Orchestration et CI d'agents | Hors périmètre au niveau 2 | |
@@ -31,4 +31,5 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 
 ## Suites hors de ce chantier
 
+- Décider si `checkout` doit refuser un espace déjà abonné : aujourd'hui il ouvre un second paiement, un test fige ce comportement.
 - Aligner Sentry côté web, le mode développement du desktop et les événements d'affiliation de l'API sur la décision 3 (ADR 019).
