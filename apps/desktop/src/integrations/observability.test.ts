@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const sentry = vi.hoisted(() => ({ init: vi.fn(), close: vi.fn(async () => true) }));
+const sentry = vi.hoisted(() => ({
+  init: vi.fn((_options: { dataCollection?: unknown }) => {}),
+  close: vi.fn(async () => true),
+}));
 const posthog = vi.hoisted(() => ({
   __loaded: false,
   init: vi.fn(),
@@ -25,6 +28,24 @@ describe('setObservabilityEnabled', () => {
     resetObservabilityForTests();
     posthog.__loaded = false;
     vi.clearAllMocks();
+  });
+
+  it('sends nothing without consent, in development too', () => {
+    vi.stubEnv('DEV', true);
+    initObservability(false);
+    expect(sentry.init).not.toHaveBeenCalled();
+    expect(posthog.init).not.toHaveBeenCalled();
+  });
+
+  it('keeps request contents and identity out of error reports', () => {
+    initObservability(true);
+    expect(sentry.init.mock.calls[0]?.[0].dataCollection).toEqual({
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+    });
   });
 
   it('stops Sentry and PostHog when the user opts out', async () => {

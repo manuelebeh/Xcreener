@@ -4,12 +4,6 @@ import { env } from '../env';
 
 interface RewardfulWebhookPayload {
   event: string;
-  object?: {
-    id?: string;
-    email?: string;
-    referral?: { id?: string; token?: string };
-    sale?: { amount?: number; currency?: string };
-  };
 }
 
 function verifyRewardfulSignature(rawBody: string, signature: string | undefined): boolean {
@@ -24,27 +18,6 @@ function verifyRewardfulSignature(rawBody: string, signature: string | undefined
   } catch {
     return false;
   }
-}
-
-async function capturePostHogEvent(
-  event: string,
-  properties: Record<string, unknown>
-): Promise<void> {
-  if (!env.POSTHOG_API_KEY) {
-    return;
-  }
-
-  await fetch(`${env.POSTHOG_HOST}/capture/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      api_key: env.POSTHOG_API_KEY,
-      event,
-      properties: { ...properties, $lib: 'api' },
-      distinct_id: String(properties.affiliate_token ?? properties.referral_id ?? 'affiliate'),
-    }),
-    signal: AbortSignal.timeout(5_000),
-  }).catch(() => undefined);
 }
 
 export async function registerAffiliateRoutes(app: FastifyInstance) {
@@ -64,22 +37,6 @@ export async function registerAffiliateRoutes(app: FastifyInstance) {
       payload = JSON.parse(rawBody) as RewardfulWebhookPayload;
     } catch {
       return reply.code(400).send({ error: 'Invalid JSON payload' });
-    }
-
-    if (payload.event === 'referral.converted' || payload.event === 'sale.created') {
-      await capturePostHogEvent('affiliate_conversion', {
-        affiliate_token: payload.object?.referral?.token,
-        referral_id: payload.object?.referral?.id,
-        sale_amount: payload.object?.sale?.amount,
-        currency: payload.object?.sale?.currency,
-      });
-    }
-
-    if (payload.event === 'referral.created') {
-      await capturePostHogEvent('affiliate_referred', {
-        affiliate_token: payload.object?.referral?.token,
-        referral_id: payload.object?.referral?.id,
-      });
     }
 
     request.log.info({ event: payload.event }, 'Rewardful webhook processed');

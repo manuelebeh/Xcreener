@@ -18,7 +18,7 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 
 1. Outils visés : Claude Code et Codex.
 2. `entitlement.test.ts` simule l'écriture de l'état OAuth dans Redis. Ses assertions n'ont pas changé.
-3. Télémétrie : désactivée par défaut, activée seulement avec consentement.
+3. Télémétrie : désactivée par défaut, activée seulement avec consentement. Le code respecte maintenant l'ADR 019.
 4. L'audit reste privé.
 5. Cursor n'est plus pris en charge : `.cursor/` est supprimé, ses règles utiles sont dans `AGENTS.md` et `.claude/rules/`.
 
@@ -33,5 +33,4 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 
 ## Suites hors de ce chantier
 
-- Décider si `checkout` doit refuser un espace déjà abonné : aujourd'hui il ouvre un second paiement, un test fige ce comportement.
-- Aligner Sentry côté web, le mode développement du desktop et les événements d'affiliation de l'API sur la décision 3 (ADR 019).
+- Facturation : double abonnement et perte du plan payé, corrigés sur une branche séparée.

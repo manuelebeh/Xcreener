@@ -24,7 +24,7 @@ Phase 4 requires a 30% first-sale affiliate program with tracking and payouts. S
 
 ### API webhook
 
-- `POST /v1/webhooks/rewardful` — verify HMAC signature, log conversion, optional PostHog server capture
+- `POST /v1/webhooks/rewardful` — verify HMAC signature, log the event name. Conversions are read in Rewardful
 
 ### Desktop
 

@@ -11,10 +11,6 @@ export function isAnalyticsActive(analyticsEnabled: boolean): boolean {
     return false;
   }
 
-  if (import.meta.env.DEV) {
-    return true;
-  }
-
   return analyticsEnabled;
 }
 
@@ -45,6 +41,14 @@ export function initObservability(analyticsEnabled: boolean): void {
       dsn: sentryDsn,
       environment: import.meta.env.MODE,
       tracesSampleRate: 0,
+      // Sentry collects all of these by default. Requests carry captures and tokens.
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+      },
     });
   }
 
