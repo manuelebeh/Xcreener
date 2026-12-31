@@ -46,11 +46,6 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 
-# Impeccable review captures and decision-page state
-apps/desktop/.impeccable/review/
-apps/desktop/.impeccable/questions/
-apps/desktop/.impeccable/mocks/
-
 # Gradle cache (native modules)
 .gradle/
 

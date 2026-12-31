@@ -79,4 +79,4 @@ Do **not** import `@xcreener/ui` (web/Radix/Tailwind) in mobile code.
 
 ## UI polish
 
-Use impeccable / taste skills for visual QA. Mobile uses StyleSheet + design tokens; no Tailwind on RN in Sprint 1b.1.
+Use the `design-taste-frontend` skill for visual QA. Mobile uses StyleSheet + design tokens; no Tailwind on RN in Sprint 1b.1.
