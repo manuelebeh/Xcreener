@@ -945,6 +945,75 @@ describe.skipIf(!databaseUrl)('API security regressions (Postgres)', () => {
     });
   });
 
+  describe('checkout', () => {
+    it('opens one page when several requests arrive at once', async () => {
+      const owner = await upsertAuthUser(db, alice, null);
+      const [workspace] = await db
+        .insert(schema.workspaces)
+        .values({ name: 'twice', slug: `twice-${run}`, plan: 'free', createdBy: owner.id })
+        .returning();
+      const workspaceId = workspace?.id ?? '';
+      await db
+        .insert(schema.workspaceMembers)
+        .values({ workspaceId, userId: owner.id, role: 'admin' });
+
+      const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
+      const customers: string[] = [];
+      const pages: { id: string; customer: string; status: string; url: string }[] = [];
+      const client = {
+        customers: {
+          create: async () => {
+            await pause();
+            customers.push(`cus_${customers.length}`);
+            return { id: customers.at(-1) };
+          },
+        },
+        subscriptions: { list: async () => ({ data: [] }) },
+        checkout: {
+          sessions: {
+            list: async ({ customer }: { customer: string }) => {
+              const data = pages.filter((p) => p.customer === customer && p.status === 'open');
+              await pause();
+              return { data };
+            },
+            expire: async (id: string) => {
+              for (const page of pages) if (page.id === id) page.status = 'expired';
+            },
+            create: async ({ customer }: { customer: string }) => {
+              await pause();
+              const id = `cs_${pages.length}`;
+              pages.push({ id, customer, status: 'open', url: `https://stripe.test/${id}` });
+              return pages.at(-1);
+            },
+          },
+        },
+      };
+      const billed = await buildApp({
+        db,
+        storage: storage as never,
+        stripe: client as unknown as Stripe,
+      });
+      try {
+        const open = () =>
+          billed.inject({
+            method: 'POST',
+            url: `/v1/workspaces/${workspaceId}/billing/checkout`,
+            headers: { authorization: `Bearer ${alice}` },
+            payload: { plan: 'team_pro' },
+          });
+        const responses = await Promise.all([open(), open(), open()]);
+
+        expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 429, 429]);
+        // The lock is released, and the next request replaces the page.
+        expect((await open()).statusCode).toBe(200);
+        expect(customers).toHaveLength(1);
+        expect(pages.filter((page) => page.status === 'open')).toHaveLength(1);
+      } finally {
+        await billed.close();
+      }
+    });
+  });
+
   describe('Stripe webhook', () => {
     async function paidWorkspace(slug: string) {
       const owner = await upsertAuthUser(db, alice, null);

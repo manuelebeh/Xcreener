@@ -85,9 +85,12 @@ export function isSubscriptionOpen(status: string | null | undefined): boolean {
   return Boolean(status) && status !== 'canceled' && status !== 'incomplete_expired';
 }
 
-/** Otherwise the workspace changes or settles its subscription in the billing portal. */
+/**
+ * Otherwise the workspace changes or settles its subscription in the billing portal. The first
+ * payment of an `incomplete` one failed: a new checkout replaces it.
+ */
 export function canStartCheckout(plan: WorkspacePlan, status: string | null | undefined): boolean {
-  return !isPaidPlan(plan) && !isSubscriptionOpen(status);
+  return !isPaidPlan(plan) && (status === 'incomplete' || !isSubscriptionOpen(status));
 }
 
 export function hasApiAccess(plan: WorkspacePlan): boolean {
