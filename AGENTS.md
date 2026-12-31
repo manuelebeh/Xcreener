@@ -41,7 +41,7 @@ Privacy-first screenshot app (capture, beautify, share): Tauri desktop, web, mob
 - Change only what the request needs, with the least code that solves it.
 - For a change to more than one file, or to billing, auth, redaction, sharing or migrations, follow the `dev-loop` skill.
 - Ask before committing, pushing, or touching product name, domains, pricing, auth provider, infra or DNS.
-- Prose and chat: lead with the answer, plain words, no em or en dashes, no emoji, no "not X, it's Y", no closing pleasantries. For rewrites, use the `no-ai-slop` skill.
+- Prose and chat: lead with the answer, plain words, no em or en dashes, no emoji, no "not X, it's Y", no closing pleasantries.
 - A new app needs a `dev:<name>` task in `mise.toml`, plus `lint`, `typecheck` and `test` scripts, or Turbo skips it.
 - `test.sh`, the hooks, agent settings, Biome and Turbo config, CI workflows and `check-module-cycles.mjs` are the checks on your work. Propose a patch; the user applies it.
 - Edit skills in `.agents/skills/` only; `.claude/skills/` holds symlinks.
