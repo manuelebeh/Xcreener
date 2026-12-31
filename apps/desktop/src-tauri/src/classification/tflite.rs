@@ -6,8 +6,7 @@ use tract_tflite::prelude::*;
 use crate::classification::preprocess::{self, INPUT_SIZE};
 use crate::classification::types::{ClassificationResult, ContentClass};
 
-type RunnableClassifier =
-    Arc<RunnableModel<TypedFact, Box<dyn TypedOp>>>;
+type RunnableClassifier = Arc<RunnableModel<TypedFact, Box<dyn TypedOp>>>;
 
 static MODEL: OnceLock<Option<RunnableClassifier>> = OnceLock::new();
 

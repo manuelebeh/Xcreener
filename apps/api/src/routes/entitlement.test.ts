@@ -54,6 +54,12 @@ vi.mock('../plugins/auth', () => ({
   upsertAuthUser: async () => testContext.currentAuthUser,
 }));
 
+// Authorize stores the OAuth state in Redis; these tests only check the plan gate.
+vi.mock('../services/redis', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../services/redis')>()),
+  savePendingIntegrationOAuth: async () => {},
+}));
+
 import type { WorkspacePlan } from '@xcreener/team-core';
 import { buildTestApp, type MemoryState, resetMemoryState } from './workspaces.test-helpers';
 
