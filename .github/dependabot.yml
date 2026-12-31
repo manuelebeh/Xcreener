@@ -29,6 +29,9 @@ updates:
     groups:
       wdio:
         patterns: ['@wdio/*']
+      # Storybook packages must share one version.
+      storybook:
+        patterns: ['storybook', '@storybook/*']
       npm-minor-and-patch:
         update-types: [minor, patch]
 
