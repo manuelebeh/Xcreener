@@ -57,7 +57,7 @@ import { MonitorHighlight } from './MonitorHighlight';
 import { RegionSelector } from './RegionSelector';
 import { WindowHighlight } from './WindowHighlight';
 
-async function publishCapture(bytes: Uint8Array) {
+async function publishCapture(bytes: Uint8Array<ArrayBuffer>) {
   const dimensions = getImageDimensionsFromPng(bytes);
   await stashCaptureImage(bytes);
   await emit('capture-image', {
@@ -249,7 +249,7 @@ export function CaptureOverlay() {
   }, [setProgressHudMode]);
 
   const finishCapture = useCallback(
-    async (bytes: Uint8Array) => {
+    async (bytes: Uint8Array<ArrayBuffer>) => {
       await hideCaptureOverlay();
       await publishCapture(bytes);
       reset();

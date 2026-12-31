@@ -57,7 +57,9 @@ function settingKeyToStoreKey(key: string): string | null {
   return map[key] ?? null;
 }
 
-async function readImageDimensions(bytes: Uint8Array): Promise<{ width: number; height: number }> {
+async function readImageDimensions(
+  bytes: Uint8Array<ArrayBuffer>
+): Promise<{ width: number; height: number }> {
   const blob = new Blob([bytes]);
   const bitmap = await createImageBitmap(blob);
   const dimensions = { width: bitmap.width, height: bitmap.height };

@@ -21,6 +21,9 @@ updates:
       # apps/mobile pins react to the version Expo's React Native renderer was built for.
       - dependency-name: 'react'
       - dependency-name: '@types/react'
+      # Expo SDK 56 pins TypeScript 6 in apps/mobile. Move the other packages by hand on a new major.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
       # Must stay <= engines.vscode (vsce package fails otherwise): raise both together.
       - dependency-name: '@types/vscode'
       # Node 22 is the runtime; newer type majors describe APIs it does not have.

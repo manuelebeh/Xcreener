@@ -11,7 +11,7 @@ export interface PersistRecordingInput {
   format: CaptureRecordOutputFormat;
   width: number;
   height: number;
-  thumbnailPng?: Uint8Array;
+  thumbnailPng?: Uint8Array<ArrayBuffer>;
 }
 
 let persistQueue: Promise<void> = Promise.resolve();

@@ -12,7 +12,7 @@ export function useImportScreenshot() {
   const setError = useCaptureStore((s) => s.setError);
 
   const run = useCallback(
-    async (load: () => Promise<Uint8Array>) => {
+    async (load: () => Promise<Uint8Array<ArrayBuffer>>) => {
       try {
         await importScreenshotBytes(await load());
         navigate('/');
