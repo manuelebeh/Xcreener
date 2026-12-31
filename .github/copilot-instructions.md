@@ -8,7 +8,7 @@ Follow that file for setup commands, boundaries, monorepo layout, Biome/mise, an
 
 Path-specific architecture (when editing matching files):
 
-- `apps/api/**` → Fastify cloud API; see `.cursor/rules/api-architecture.mdc`
+- `apps/api/**` → Fastify cloud API; see `.claude/rules/api-architecture.md`
 - `apps/desktop/**` → Tauri + React modules (`modules/` + IPC)
 - `apps/web/**` → TanStack Start landing + share viewer; `@xcreener/ui` / design-tokens
 - `apps/mobile/**` → Expo SDK 56; `@xcreener/ui-native`

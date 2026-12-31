@@ -13,7 +13,7 @@ Two profiles share one app. Everyday capturers (developers, PMs, support) need a
 Xcreener is a privacy-first desktop app: capture, beautify, share. It lives in the menu bar and opens its main window from the tray. Local-first; cloud links only on explicit user action. Success: a user goes from capture to a shareable, good-looking image without leaving the app.
 
 ## Positioning
-Privacy-first screenshot tool: no telemetry, no upload without an explicit action, on-device redaction and OCR.
+Privacy-first screenshot tool: no telemetry without consent, no upload without an explicit action, on-device redaction and OCR.
 
 ## Operating Context
 Tauri 2 desktop app (macOS first, also Windows and Linux builds) with a React frontend, Tailwind v4 and shared packages (`@xcreener/ui`, `design-tokens`, `editor-core`). A transparent always-on-top overlay window handles region, window and screen capture and recording. Main window routes: editor (`/`), history (`/history`), settings (`/settings`).

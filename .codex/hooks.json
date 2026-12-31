@@ -1,0 +1,43 @@
+{
+  "description": "Same checks as Claude Code. Scripts live in .claude/hooks.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/guard-bash.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking the command"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && CLAUDE_PROJECT_DIR=\"$root\" sh \"$root/.claude/hooks/check-edited-file.sh\"",
+            "timeout": 30,
+            "statusMessage": "Formatting and linting"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && CLAUDE_PROJECT_DIR=\"$root\" sh \"$root/.claude/hooks/verify-before-stop.sh\"",
+            "timeout": 300,
+            "statusMessage": "Running test.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

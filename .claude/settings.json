@@ -1,19 +1,106 @@
 {
+  "env": {
+    "TURBO_TELEMETRY_DISABLED": "1"
+  },
   "permissions": {
-    "allow": [
-      "mcp__codegraph__*"
+    "allow": ["mcp__codegraph__*"],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(*.key)",
+      "Read(*.pem)",
+      "Read(*.p8)",
+      "Read(*.p12)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean -*f*)",
+      "Bash(git clean * -*f*)",
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm -fr*)",
+      "Bash(rm --recursive*)",
+      "Bash(rm * -r*)",
+      "Bash(rm * --recursive*)",
+      "Edit(/test.sh)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/apps/desktop/scripts/check-module-cycles.mjs)",
+      "Edit(/.codex/**)",
+      "Edit(/biome.json)",
+      "Edit(/packages/biome-config/biome.json)",
+      "Edit(/turbo.json)",
+      "Edit(/.github/workflows/**)"
     ]
   },
   "hooks": {
-    "UserPromptSubmit": [
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-edited-file.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "codegraph prompt-hook"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-stop.sh\"",
+            "timeout": 300
           }
         ]
       }
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": [
+      "docker compose *",
+      "gh *",
+      "pnpm --filter @xcreener/web build",
+      "mise exec -- pnpm --filter @xcreener/web build"
+    ],
+    "filesystem": {
+      "denyRead": [
+        "./**/.env",
+        "./**/.env.*",
+        "./**/*.key",
+        "./**/*.pem",
+        "./**/*.p8",
+        "./**/*.p12",
+        "./**/*.jks",
+        "./**/*.keystore"
+      ],
+      "allowRead": ["./**/.env.example"],
+      "allowWrite": ["~/Library/pnpm/store", "~/.cargo/registry", "~/.cargo/git"]
+    },
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": ["registry.npmjs.org", "index.crates.io", "static.crates.io"]
+    }
   }
 }

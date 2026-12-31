@@ -10,4 +10,4 @@ paths:
 - Cloud share viewer talks to the API for public share metadata only. Prefer `@xcreener/cloud-core` types.
 - Dev: `mise run dev:web` (port 3000). Build: `pnpm --filter @xcreener/web build`.
 - Keep marketing sections purposeful. Prefer existing UI package components over one-off layouts.
-- More shared frontend detail: `.cursor/rules/frontend.mdc`.
+- More shared frontend detail: `.claude/rules/frontend.md`.

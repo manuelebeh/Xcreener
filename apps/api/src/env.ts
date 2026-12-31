@@ -48,8 +48,6 @@ export const env = createEnv({
     REWARDFUL_WEBHOOK_SECRET: z.string().default(''),
     REWARDFUL_API_KEY: z.string().default(''),
     REWARDFUL_PORTAL_URL: z.string().default('https://xcreener.getrewardful.com/signup'),
-    POSTHOG_API_KEY: z.string().default(''),
-    POSTHOG_HOST: z.string().default('https://eu.i.posthog.com'),
     ATLASSIAN_CLIENT_ID: z.string().default(''),
     ATLASSIAN_CLIENT_SECRET: z.string().default(''),
     MS_TEAMS_CLIENT_ID: z.string().default(''),

@@ -30,5 +30,5 @@ Shared types: `@xcreener/cloud-core`.
 
 ## Docs
 
-- [`.cursor/rules/api-architecture.mdc`](../../.cursor/rules/api-architecture.mdc)
+- [`.claude/rules/api-architecture.md`](../../.claude/rules/api-architecture.md)
 - [ADR-009](../../docs/architecture/adr/009-cloud-api-and-sharing.md)
