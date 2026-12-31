@@ -18,7 +18,7 @@
     "@xcreener/collab-core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@xcreener/biome-config": "workspace:*",
     "@xcreener/typescript-config": "workspace:*",
     "typescript": "^7.0.2",
