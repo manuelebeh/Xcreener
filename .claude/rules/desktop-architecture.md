@@ -44,4 +44,4 @@ Rust commands live in `src-tauri/src/commands/`. Export is frontend-only: the ca
 - Functional components only
 - Co-locate component-specific types with the component
 - Biome for lint/format - no ESLint/Prettier
-- UI polish: use the impeccable skill when building new surfaces
+- UI polish: follow `design.md` when building new surfaces

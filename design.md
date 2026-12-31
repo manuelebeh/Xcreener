@@ -1,18 +1,23 @@
 # Design - Xcreener
 
 Desktop redesign locked 2026-10-13: the category standard, executed with care.
-Agents and design skills (impeccable / taste) read this file first; pages defer
-to it. Amend intentionally: the file is the rule.
+Agents and design skills read this file first; pages defer to it. Amend intentionally: the file is the rule.
 
 **Scope:** this describes the desktop app (`apps/desktop`). Web and mobile still
 use the shared amber tokens below until they are redesigned.
 
-**Product truth:** `apps/desktop/PRODUCT.md`. **Direction contract:**
-`apps/desktop/.impeccable/surfaces/src-main-tsx.md`.
+**Product truth:** `apps/desktop/PRODUCT.md`.
 
 **SSOT in code (desktop):** `apps/desktop/src/styles/theme.css`. It overrides the
 shared tokens from `packages/design-tokens/tokens.json` for this app only
 (`--color-*`, `--sg-color-*`, fonts, radii, neutral scale).
+
+## Direction (desktop)
+
+- **Thesis** · the image is the subject; the app is native-feeling chrome that recedes. No experimental metaphor or non-standard navigation.
+- **World** · neutral cool-gray chrome that follows the system theme, one blue accent for selection and primary actions, a darker neutral stage behind the canvas, system sans, 1px hairlines, 6px control radius, 10px panel radius.
+- **Story** · a user captures, lands in the editor, tweaks format and style in the right inspector, and exports from the same place.
+- **First viewport** · full window, no page scroll. Top toolbar with the wordmark on the left and Editor / Library / Settings centered. Canvas stage on the left, 320px inspector on the right with collapsible sections, Export pinned at its foot.
 
 ## System
 
@@ -84,7 +89,6 @@ Radius: 6px controls, 10px panels. Hairlines 1px. One accent (blue) for selectio
 - Capture overlay layout and `HistoryPreview` have not been restyled or reviewed. Team workspace sub-panels (members, brand kit, billing, API keys, usage) sit inside a `SettingsGroup` card but keep their old inner layout.
 - Shortcut field shows the raw Tauri format; a key recorder is not built.
 - No zoom control: the preview fits the window (status bar shows Fit %).
-- `.impeccable/design.json` has not been generated for this system.
 
 ## Shared tokens (web and mobile, unchanged)
 
