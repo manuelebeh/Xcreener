@@ -24,6 +24,14 @@ xcreener.db
 .env.*
 !.env.example
 
+# Signing keys and certificates
+*.key
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+
 # OS
 .DS_Store
 Thumbs.db

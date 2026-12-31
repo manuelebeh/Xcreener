@@ -1,7 +1,33 @@
 {
+  "env": {
+    "TURBO_TELEMETRY_DISABLED": "1"
+  },
   "permissions": {
-    "allow": [
-      "mcp__codegraph__*"
+    "allow": ["mcp__codegraph__*"],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(*.key)",
+      "Read(*.pem)",
+      "Read(*.p8)",
+      "Read(*.p12)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean -*f*)",
+      "Bash(git clean * -*f*)",
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm -f*r*)",
+      "Bash(rm --recursive*)",
+      "Bash(rm * -r*)",
+      "Bash(rm * --recursive*)"
     ]
   },
   "hooks": {
@@ -15,5 +41,32 @@
         ]
       }
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": [
+      "docker compose *",
+      "gh *",
+      "pnpm --filter @xcreener/web build",
+      "mise exec -- pnpm --filter @xcreener/web build"
+    ],
+    "filesystem": {
+      "denyRead": [
+        "./**/.env",
+        "./**/.env.*",
+        "./**/*.key",
+        "./**/*.pem",
+        "./**/*.p8",
+        "./**/*.p12",
+        "./**/*.jks",
+        "./**/*.keystore"
+      ],
+      "allowRead": ["./**/.env.example"],
+      "allowWrite":["~/Library/pnpm/store", "~/.cargo/registry", "~/.cargo/git"]
+    },
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": ["registry.npmjs.org", "index.crates.io", "static.crates.io"]
+    }
   }
 }

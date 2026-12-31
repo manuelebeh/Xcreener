@@ -6,7 +6,7 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 |---|---|---|
 | Phase 1. Audit | Terminé | Rapport privé |
 | 0. Rendre la base verte | Terminé | `pnpm audit --prod --audit-level high` en code 0, 88/88 tâches lint, types et tests, `git hook run pre-push` lance les tests |
-| 1. Sécurité | À faire | |
+| 1. Sécurité | Terminé | Session Claude Code réelle : faux fichier d'environnement, force push, `reset --hard` et suppression récursive refusés. Sous sandbox, Vite reçoit `EPERM` sur son fichier d'environnement et 88/88 tâches passent |
 | 2. Contexte | À faire | |
 | 3. Vérification de base | À faire | |
 | 4. Garde-fous automatiques | À faire | |
@@ -20,6 +20,13 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 2. `entitlement.test.ts` simule l'écriture de l'état OAuth dans Redis. Ses assertions n'ont pas changé.
 3. Télémétrie : désactivée par défaut, activée seulement avec consentement.
 4. L'audit reste privé.
+
+## Limites connues
+
+- Les règles `Bash(...)` filtrent le texte de la commande. `git -C . push --force` ou `sh -c '...'` y échappent : le hook de l'étape 4 couvrira ces formes.
+- Le build web lit son fichier d'environnement, il est donc exclu de la sandbox. `docker compose` et `gh` aussi.
+- Un binaire desktop compilé par l'agent n'embarque pas la configuration Auth0, car `build.rs` ne peut plus lire le fichier d'environnement.
+- Ces protections concernent Claude Code. Codex a sa propre configuration.
 
 ## Suites hors de ce chantier
 
