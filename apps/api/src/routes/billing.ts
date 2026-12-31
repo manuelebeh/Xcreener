@@ -5,12 +5,13 @@ import {
   isSubscriptionOpen,
   type WorkspacePlan,
 } from '@xcreener/team-core';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type { FastifyInstance } from 'fastify';
 import Stripe from 'stripe';
 import * as schema from '../db/schema';
 import { env } from '../env';
+import { allowOrReply } from '../lib/rate-limit';
 import { authenticateRequest } from '../plugins/auth';
 import { requireWorkspaceRole } from '../plugins/workspace-auth';
 import { PAID_STATUSES } from '../services/seat-sync';
@@ -28,7 +29,8 @@ function getStripeClient(): Stripe | null {
   if (!env.STRIPE_SECRET_KEY) {
     return null;
   }
-  return new Stripe(env.STRIPE_SECRET_KEY);
+  // Checkout holds a database transaction while it calls Stripe, whose default is 80 seconds.
+  return new Stripe(env.STRIPE_SECRET_KEY, { timeout: 10_000, maxNetworkRetries: 1 });
 }
 
 /** `billable` excludes viewers: it is the seat quantity billed in Stripe. */
@@ -55,7 +57,8 @@ async function toBillingStatus(
     .limit(1);
   const sub = subRows[0];
 
-  const seatCount = sub?.seatCount ?? members.billable;
+  // Without a status the row only holds the customer of a checkout that was not paid.
+  const seatCount = sub?.status ? sub.seatCount : members.billable;
   return {
     plan: workspace.plan,
     status: sub?.status ?? null,
@@ -208,16 +211,64 @@ async function applyStripeEvent(
   });
 }
 
-/** Asks Stripe before refusing a checkout: a lost webhook would otherwise block it for good. */
-async function hasOpenSubscription(
+/** Stored before the first payment, so every checkout of a workspace shares one Stripe customer. */
+async function ensureStripeCustomer(
+  tx: Transaction,
   stripe: Stripe,
-  stored: schema.WorkspaceSubscription
-): Promise<boolean> {
-  if (!isSubscriptionOpen(stored.status) || !stored.stripeSubscriptionId) {
-    return isSubscriptionOpen(stored.status);
+  workspace: schema.Workspace
+): Promise<string> {
+  const [stored] = await tx
+    .select()
+    .from(schema.workspaceSubscriptions)
+    .where(eq(schema.workspaceSubscriptions.workspaceId, workspace.id))
+    .limit(1);
+  if (stored?.stripeCustomerId) {
+    return stored.stripeCustomerId;
   }
-  const subscription = await stripe.subscriptions.retrieve(stored.stripeSubscriptionId);
-  return isSubscriptionOpen(subscription.status);
+  const customer = await stripe.customers.create({
+    name: workspace.name,
+    metadata: { workspaceId: workspace.id },
+  });
+  await tx
+    .insert(schema.workspaceSubscriptions)
+    .values({ workspaceId: workspace.id, stripeCustomerId: customer.id })
+    .onConflictDoUpdate({
+      target: schema.workspaceSubscriptions.workspaceId,
+      set: { stripeCustomerId: customer.id, updatedAt: new Date() },
+    });
+  return customer.id;
+}
+
+/**
+ * Closes the customer's unpaid checkout pages, then asks Stripe for an open subscription. The
+ * order matters: a page left open could still be paid after the check. Closing one also ends the
+ * `incomplete` subscription of a declined card, which only that page could pay. Stripe is asked rather than the database
+ * because a webhook can be late or lost.
+ */
+async function hasSubscriptionAfterClosingCheckouts(
+  stripe: Stripe,
+  customerId: string
+): Promise<boolean> {
+  const pages = await stripe.checkout.sessions.list({
+    customer: customerId,
+    status: 'open',
+    limit: 100,
+  });
+  for (const page of pages.data) {
+    try {
+      await stripe.checkout.sessions.expire(page.id);
+    } catch (error) {
+      // Stripe refuses to expire a page that was paid in the meantime.
+      if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+        return true;
+      }
+      throw error;
+    }
+  }
+  const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
+  return subscriptions.data.some(({ status }) =>
+    status === 'incomplete' ? pages.data.length === 0 : isSubscriptionOpen(status)
+  );
 }
 
 export async function registerBillingRoutes(app: FastifyInstance, options: BillingRouteOptions) {
@@ -271,6 +322,10 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
         return reply.code(503).send({ error: 'Stripe price not configured' });
       }
 
+      if (!(await allowOrReply(reply, 'checkout', workspaceId, 10, 60))) {
+        return;
+      }
+
       const workspaceRows = await options.db
         .select()
         .from(schema.workspaces)
@@ -282,41 +337,45 @@ export async function registerBillingRoutes(app: FastifyInstance, options: Billi
       }
 
       const members = await countWorkspaceMembers(options.db, workspaceId);
-      const subRows = await options.db
-        .select()
-        .from(schema.workspaceSubscriptions)
-        .where(eq(schema.workspaceSubscriptions.workspaceId, workspaceId))
-        .limit(1);
-      const existingSub = subRows[0];
-      if (existingSub && (await hasOpenSubscription(stripe, existingSub))) {
+      const referral = typeof body.referral === 'string' ? body.referral.trim() : '';
+
+      const session = await options.db.transaction(async (tx) => {
+        // One checkout at a time per workspace. The others are refused instead of waiting, which
+        // would hold a database connection each. A row lock could deadlock with the webhook.
+        const [lock] = await tx.execute<{ locked: boolean }>(
+          sql`select pg_try_advisory_xact_lock(hashtextextended(${workspaceId}, 0)) as locked`
+        );
+        if (!lock?.locked) {
+          return 'busy';
+        }
+        const customerId = await ensureStripeCustomer(tx, stripe, workspace);
+        if (await hasSubscriptionAfterClosingCheckouts(stripe, customerId)) {
+          return 'subscribed';
+        }
+        return stripe.checkout.sessions.create({
+          mode: 'subscription',
+          customer: customerId,
+          line_items: [{ price: priceId, quantity: Math.max(1, members.billable) }],
+          success_url: `${env.WEB_PUBLIC_URL}/settings?billing=success`,
+          cancel_url: `${env.WEB_PUBLIC_URL}/settings?billing=cancel`,
+          client_reference_id: referral || undefined,
+          metadata: { workspaceId, plan, ...(referral ? { referral } : {}) },
+          subscription_data: {
+            metadata: { workspaceId, plan, ...(referral ? { referral } : {}) },
+          },
+        });
+      });
+      if (session === 'busy') {
+        return reply
+          .header('Retry-After', '5')
+          .code(429)
+          .send({ error: 'A checkout page is already opening. Try again in a few seconds.' });
+      }
+      if (session === 'subscribed') {
         return reply
           .code(409)
           .send({ error: 'This workspace already has a subscription. Manage it in billing.' });
       }
-
-      let customerId = existingSub?.stripeCustomerId ?? undefined;
-      if (!customerId) {
-        const customer = await stripe.customers.create({
-          name: workspace.name,
-          metadata: { workspaceId },
-        });
-        customerId = customer.id;
-      }
-
-      const referral = typeof body.referral === 'string' ? body.referral.trim() : '';
-
-      const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        customer: customerId,
-        line_items: [{ price: priceId, quantity: Math.max(1, members.billable) }],
-        success_url: `${env.WEB_PUBLIC_URL}/settings?billing=success`,
-        cancel_url: `${env.WEB_PUBLIC_URL}/settings?billing=cancel`,
-        client_reference_id: referral || undefined,
-        metadata: { workspaceId, plan, ...(referral ? { referral } : {}) },
-        subscription_data: {
-          metadata: { workspaceId, plan, ...(referral ? { referral } : {}) },
-        },
-      });
 
       if (!session.url) {
         return reply.code(500).send({ error: 'Failed to create checkout session' });

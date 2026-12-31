@@ -23,6 +23,10 @@ vi.mock('../plugins/auth', () => ({
   upsertAuthUser: async () => ({ id: 'caller' }),
 }));
 
+vi.mock('../services/redis', () => ({
+  checkRateLimit: async () => ({ allowed, retryAfterSec: 30 }),
+}));
+
 import * as schema from '../db/schema';
 import { registerStripeRawBodyParser } from '../plugins/stripe-webhook';
 import { registerBillingRoutes } from './billing';
@@ -33,13 +37,16 @@ const WORKSPACE_ID = '11111111-1111-4111-8111-111111111111';
 const CHECKOUT = `/v1/workspaces/${WORKSPACE_ID}/billing/checkout`;
 const PORTAL = `/v1/workspaces/${WORKSPACE_ID}/billing/portal`;
 
+let lockIsFree: boolean;
+let allowed: boolean;
+
 /** The caller is the first member: the role check reads one row. */
 let roles: Role[];
 let plan: string;
 let subscription: {
   stripeCustomerId: string;
   stripeSubscriptionId?: string;
-  status: string;
+  status?: string;
   lastEventCreated?: Date;
 } | null;
 
@@ -47,11 +54,14 @@ const createCustomer = vi.fn();
 const createCheckout = vi.fn();
 const createPortal = vi.fn();
 const retrieveSubscription = vi.fn();
+const listSubscriptions = vi.fn();
+const listCheckouts = vi.fn();
+const expireCheckout = vi.fn();
 const stripe = {
   customers: { create: createCustomer },
-  checkout: { sessions: { create: createCheckout } },
+  checkout: { sessions: { create: createCheckout, list: listCheckouts, expire: expireCheckout } },
   billingPortal: { sessions: { create: createPortal } },
-  subscriptions: { retrieve: retrieveSubscription },
+  subscriptions: { retrieve: retrieveSubscription, list: listSubscriptions },
   webhooks: Stripe.webhooks,
 } as unknown as Stripe;
 
@@ -66,7 +76,8 @@ function rowsOf(table: unknown): unknown[] {
 }
 
 const db = {
-  transaction: async (run: (tx: unknown) => Promise<void>) => run(db),
+  transaction: async (run: (tx: unknown) => Promise<unknown>) => run(db),
+  execute: async () => [{ locked: lockIsFree }],
   select: () => ({
     from: (table: unknown) => ({
       where: () =>
@@ -107,9 +118,14 @@ async function post(url: string, payload: object = {}, client: Stripe | null = s
 
 beforeEach(() => {
   roles = ['admin'];
+  lockIsFree = true;
+  allowed = true;
   plan = 'free';
   subscription = null;
   retrieveSubscription.mockReset();
+  listSubscriptions.mockReset().mockResolvedValue({ data: [] });
+  listCheckouts.mockReset().mockResolvedValue({ data: [] });
+  expireCheckout.mockReset().mockResolvedValue({});
   createCustomer.mockReset().mockResolvedValue({ id: 'cus_new' });
   createCheckout.mockReset().mockResolvedValue({ url: 'https://stripe.test/checkout' });
   createPortal.mockReset().mockResolvedValue({ url: 'https://stripe.test/portal' });
@@ -185,17 +201,103 @@ describe('checkout', () => {
     'answers 409 while a subscription is %s',
     async (status) => {
       subscription = { stripeCustomerId: 'cus_1', status };
+      listSubscriptions.mockResolvedValue({ data: [{ id: 'sub_1', status }] });
       expect((await post(CHECKOUT)).statusCode).toBe(409);
+      expect(listSubscriptions).toHaveBeenCalledWith({ customer: 'cus_1', limit: 100 });
       expect(createCheckout).not.toHaveBeenCalled();
     }
   );
 
+  it('answers 409 for a paid subscription whose webhook has not arrived yet', async () => {
+    subscription = { stripeCustomerId: 'cus_1' };
+    listSubscriptions.mockResolvedValue({ data: [{ id: 'sub_1', status: 'active' }] });
+    expect((await post(CHECKOUT)).statusCode).toBe(409);
+  });
+
   it('reopens checkout when Stripe has ended a subscription we still store as active', async () => {
     subscription = { stripeCustomerId: 'cus_1', stripeSubscriptionId: 'sub_1', status: 'active' };
-    retrieveSubscription.mockResolvedValueOnce({ id: 'sub_1', status: 'active' });
-    expect((await post(CHECKOUT)).statusCode).toBe(409);
-    retrieveSubscription.mockResolvedValueOnce({ id: 'sub_1', status: 'canceled' });
+    listSubscriptions.mockResolvedValue({ data: [{ id: 'sub_1', status: 'incomplete_expired' }] });
     expect((await post(CHECKOUT)).statusCode).toBe(200);
+  });
+
+  it('keeps one Stripe customer and closes the previous page when asked twice', async () => {
+    await post(CHECKOUT);
+    listCheckouts.mockResolvedValue({ data: [{ id: 'cs_first' }] });
+
+    expect((await post(CHECKOUT)).statusCode).toBe(200);
+
+    expect(createCustomer).toHaveBeenCalledTimes(1);
+    expect(createCheckout.mock.calls.map(([session]) => session.customer)).toEqual([
+      'cus_new',
+      'cus_new',
+    ]);
+    expect(listCheckouts).toHaveBeenLastCalledWith({
+      customer: 'cus_new',
+      status: 'open',
+      limit: 100,
+    });
+    expect(expireCheckout).toHaveBeenCalledWith('cs_first');
+  });
+
+  it.each([
+    ['another request is opening a page', () => (lockIsFree = false)],
+    ['the caller asks too often', () => (allowed = false)],
+  ])('answers 429 without calling Stripe when %s', async (_name, arrange) => {
+    arrange();
+    expect((await post(CHECKOUT)).statusCode).toBe(429);
+    expect(createCustomer).not.toHaveBeenCalled();
+    expect(createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('ignores the subscription of a page it just closed, even if Stripe still lists it', async () => {
+    subscription = { stripeCustomerId: 'cus_1', status: 'incomplete' };
+    listCheckouts.mockResolvedValue({ data: [{ id: 'cs_declined' }] });
+    listSubscriptions.mockResolvedValue({ data: [{ id: 'sub_1', status: 'incomplete' }] });
+    expect((await post(CHECKOUT)).statusCode).toBe(200);
+  });
+
+  it('closes the page of a declined card before looking for its subscription', async () => {
+    subscription = { stripeCustomerId: 'cus_1', status: 'incomplete' };
+    listCheckouts.mockResolvedValue({ data: [{ id: 'cs_declined' }] });
+    // Stripe cancels the incomplete subscription when its page is closed.
+    listSubscriptions.mockImplementation(async () => ({
+      data: expireCheckout.mock.calls.length > 0 ? [] : [{ id: 'sub_1', status: 'incomplete' }],
+    }));
+    expect((await post(CHECKOUT)).statusCode).toBe(200);
+  });
+
+  it('answers 409 when the previous page is paid at that very moment', async () => {
+    subscription = { stripeCustomerId: 'cus_1' };
+    listCheckouts.mockResolvedValue({ data: [{ id: 'cs_paid' }] });
+    expireCheckout.mockRejectedValue(
+      new Stripe.errors.StripeInvalidRequestError({
+        type: 'invalid_request_error',
+        message: 'Only Checkout Sessions with a status in ["open"] can be expired.',
+      })
+    );
+    expect((await post(CHECKOUT)).statusCode).toBe(409);
+    expect(createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('opens nothing when Stripe cannot be reached to close the previous page', async () => {
+    subscription = { stripeCustomerId: 'cus_1' };
+    listCheckouts.mockResolvedValue({ data: [{ id: 'cs_open' }] });
+    expireCheckout.mockRejectedValue(new Error('network'));
+    expect((await post(CHECKOUT)).statusCode).toBe(500);
+    expect(createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('reports the billable seats of a workspace that only opened a checkout', async () => {
+    roles = ['admin', 'editor', 'viewer'];
+    subscription = { stripeCustomerId: 'cus_1' };
+    const app = Fastify();
+    app.decorate('db', db as never);
+    await registerBillingRoutes(app, { db: db as never, stripe });
+    const response = await app.inject({
+      url: `/v1/workspaces/${WORKSPACE_ID}/billing`,
+      headers: { authorization: 'Bearer token' },
+    });
+    expect(response.json()).toMatchObject({ status: null, seatCount: 2, seatMismatch: false });
   });
 
   it.each(['canceled', 'incomplete_expired'])(

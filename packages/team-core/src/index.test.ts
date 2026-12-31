@@ -82,6 +82,8 @@ describe('team-core plan limits', () => {
     expect(canStartCheckout('free', null)).toBe(true);
     expect(canStartCheckout('free', 'canceled')).toBe(true);
     expect(canStartCheckout('free', 'unpaid')).toBe(false);
+    // Declined card: a new checkout replaces the unfinished one.
+    expect(canStartCheckout('free', 'incomplete')).toBe(true);
     expect(canStartCheckout('team_pro', 'active')).toBe(false);
   });
 

@@ -68,7 +68,7 @@ export function BillingSection() {
           </Button>
         </div>
       ) : null}
-      {billing?.stripeCustomerId ? (
+      {billing?.status ? (
         <Button
           type="button"
           size="sm"
