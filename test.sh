@@ -18,6 +18,10 @@ trap 'rm -f "$logs"/*.log; rmdir "$logs"' EXIT
 
 run() { mise exec -- "$@"; }
 
+check_hooks() {
+  run node --test --test-reporter=dot .claude/hooks/*.test.mjs
+}
+
 check_js() {
   run pnpm turbo lint typecheck test --continue --output-logs=errors-only
 }
@@ -52,6 +56,11 @@ if [ "$full" = 1 ] || rust_changed; then
 fi
 
 failed=0
+if ! check_hooks >"$logs/hooks.log" 2>&1; then
+  failed=1
+  echo "FAILED: agent hook tests"
+  cat "$logs/hooks.log"
+fi
 if ! check_js >"$logs/js.log" 2>&1; then
   failed=1
   echo "FAILED: JS lint, types or tests"

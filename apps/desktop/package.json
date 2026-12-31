@@ -9,7 +9,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "lint": "biome check .",
+    "lint": "biome check . && node scripts/check-module-cycles.mjs",
     "typecheck": "tsc --noEmit",
     "format": "biome check --write .",
     "test": "vitest run",

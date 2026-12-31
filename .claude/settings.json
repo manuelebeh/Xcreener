@@ -27,16 +27,45 @@
       "Bash(rm -f*r*)",
       "Bash(rm --recursive*)",
       "Bash(rm * -r*)",
-      "Bash(rm * --recursive*)"
+      "Bash(rm * --recursive*)",
+      "Edit(/test.sh)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/apps/desktop/scripts/check-module-cycles.mjs)"
     ]
   },
   "hooks": {
-    "UserPromptSubmit": [
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-edited-file.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "codegraph prompt-hook"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-stop.sh\"",
+            "timeout": 300
           }
         ]
       }

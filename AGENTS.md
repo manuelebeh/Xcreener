@@ -16,7 +16,7 @@ Privacy-first screenshot app (capture, beautify, share): Tauri desktop, web, mob
 - `apps/web`, `packages/ui` and `packages/ui-native` have no tests, and `apps/mobile` only covers sign-in. Mobile shares `editor-core`, so check it when you change that package.
 - A new Rust command goes in `generate_handler!`, `COMMANDS` in `build.rs` and `permissions/main-window.toml`. If one is missing it compiles, then fails at runtime.
 - `apps/desktop/src/db/migrations/*.sql` is embedded in the Rust binary: run `cargo test` after a change.
-- Desktop modules already have circular imports (`editor` with five others). Do not add new ones or copy the pattern.
+- Desktop modules already have 13 circular import pairs. `lint` refuses new ones: move shared code to `src/shared/` instead of extending the list.
 - Six desktop modules have no `index.ts`. Import their `store.ts` or API file; do not add barrels in passing.
 - `apps/web/src/routeTree.gen.ts` is generated. A web build that fails midway truncates it: rerun the build.
 - In the Claude Code sandbox, `pnpm install` offers to wipe `node_modules`. Refuse, and pass `--store-dir ~/Library/pnpm/store` (macOS).
@@ -42,6 +42,7 @@ Privacy-first screenshot app (capture, beautify, share): Tauri desktop, web, mob
 - Ask before committing, pushing, or touching product name, domains, pricing, auth provider, infra or DNS.
 - Prose and chat: lead with the answer, plain words, no em or en dashes, no emoji, no "not X, it's Y", no closing pleasantries. For rewrites, use the `no-ai-slop` skill.
 - A new app needs a `dev:<name>` task in `mise.toml`, plus `lint`, `typecheck` and `test` scripts, or Turbo skips it.
+- `test.sh`, `.claude/hooks/`, `.claude/settings.json` and `check-module-cycles.mjs` are the checks on your work. Propose changes to them; the user applies them.
 - Edit skills in `.agents/skills/` only; `.claude/skills/` holds symlinks.
 - Rules per app live in `.claude/rules/`. Read the one for the app you edit if your tool does not load it.
 - To find or trace code, use `codegraph explore "<names or question>"` before grep.
