@@ -1,0 +1,98 @@
+[
+  { "name": "type:bug", "color": "d73a4a", "description": "Something does not work as expected" },
+  { "name": "type:feature", "color": "a2eeef", "description": "New capability or change to one" },
+  {
+    "name": "type:docs",
+    "color": "0075ca",
+    "description": "Missing, wrong or unclear documentation"
+  },
+  {
+    "name": "type:task",
+    "color": "ededed",
+    "description": "Maintenance or planned work, opened by maintainers"
+  },
+  {
+    "name": "area:capture",
+    "color": "1d76db",
+    "description": "Desktop: screenshots, recording, OCR"
+  },
+  {
+    "name": "area:editor",
+    "color": "1d76db",
+    "description": "Desktop: beautify, annotate, redact, export"
+  },
+  {
+    "name": "area:desktop",
+    "color": "1d76db",
+    "description": "Desktop: menu bar, shortcuts, settings, library, updates"
+  },
+  {
+    "name": "area:web",
+    "color": "1d76db",
+    "description": "apps/web: landing page and share viewer"
+  },
+  { "name": "area:mobile", "color": "1d76db", "description": "apps/mobile: iOS and Android app" },
+  {
+    "name": "area:api",
+    "color": "1d76db",
+    "description": "apps/api: cloud API, accounts, sharing, billing"
+  },
+  {
+    "name": "area:plugins",
+    "color": "1d76db",
+    "description": "VS Code, Figma and Notion integrations"
+  },
+  {
+    "name": "area:packages",
+    "color": "1d76db",
+    "description": "packages: SDK, UI, design tokens, translations, shared code"
+  },
+  { "name": "area:ci", "color": "1d76db", "description": "Workflows, tooling, dependencies" },
+  { "name": "area:docs", "color": "1d76db", "description": "Documentation" },
+  { "name": "priority:P0", "color": "b60205", "description": "Fix or ship before anything else" },
+  { "name": "priority:P1", "color": "d93f0b", "description": "Planned for the next release" },
+  { "name": "priority:P2", "color": "fbca04", "description": "Accepted, no date" },
+  {
+    "name": "severity:S0",
+    "color": "b60205",
+    "description": "Blocker: data leak or loss, security, crash on launch"
+  },
+  {
+    "name": "severity:S1",
+    "color": "d93f0b",
+    "description": "Major: core flow broken, no workaround"
+  },
+  { "name": "severity:S2", "color": "fbca04", "description": "Moderate: a workaround exists" },
+  { "name": "severity:S3", "color": "0e8a16", "description": "Minor: visual, wording, edge case" },
+  { "name": "status:triage", "color": "aaaaaa", "description": "Needs review by a maintainer" },
+  {
+    "name": "status:needs-info",
+    "color": "d876e3",
+    "description": "Waiting for details from the reporter"
+  },
+  { "name": "status:blocked", "color": "000000", "description": "Waiting on something else" },
+  {
+    "name": "status:duplicate",
+    "color": "cfd3d7",
+    "description": "Already tracked in another issue"
+  },
+  { "name": "status:wontfix", "color": "ffffff", "description": "Will not be worked on" },
+  { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers" },
+  { "name": "help wanted", "color": "008672", "description": "Open to outside contributions" },
+  {
+    "name": "dependencies",
+    "color": "0366d6",
+    "description": "Pull requests that update a dependency file"
+  },
+  {
+    "name": "javascript",
+    "color": "168700",
+    "description": "Pull requests that update javascript code"
+  },
+  { "name": "rust", "color": "dea584", "description": "Pull requests that update rust code" },
+  {
+    "name": "github_actions",
+    "color": "000000",
+    "description": "Pull requests that update GitHub Actions code"
+  }
+]

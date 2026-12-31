@@ -1,8 +1,14 @@
 name: Bug Report
-description: Report a bug in Xcreener (desktop, tooling, or docs)
+description: Something in Xcreener does not work as expected.
 title: "[Bug] "
-labels: ["bug", "triage"]
+labels: ["type:bug", "status:triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove personal data, tokens and API keys from logs and screenshots.
+        For a security vulnerability, do not open an issue: follow the [security policy](https://github.com/manuelebeh/xcreener/security/policy).
+
   - type: textarea
     id: summary
     attributes:
@@ -17,18 +23,16 @@ body:
     attributes:
       label: Area
       options:
-        - Desktop - capture (apps/desktop)
-        - Desktop - editor / beautify (apps/desktop)
-        - Desktop - export / cloud share (apps/desktop)
-        - Desktop - settings / SQLite (apps/desktop)
-        - Desktop - menu bar / system tray / shortcuts
-        - Desktop - Tauri / Rust (src-tauri)
-        - Monorepo / CI / tooling (mise, Biome, git hooks)
-        - Documentation
-        - Web (apps/web) - landing + share viewer
-        - Mobile (apps/mobile)
-        - API / cloud (apps/api)
-        - Other
+        - 'capture: screenshots, recording, OCR'
+        - 'editor: beautify, annotate, redact, export'
+        - 'desktop: menu bar, shortcuts, settings, library, updates'
+        - 'web: landing page and share viewer'
+        - 'mobile: iOS and Android app'
+        - 'api: cloud API, accounts, sharing, billing'
+        - 'plugins: VS Code, Figma, Notion'
+        - 'packages: SDK, UI, design tokens, translations, shared code'
+        - 'ci: workflows, tooling, dependencies'
+        - Not sure
     validations:
       required: true
 
@@ -36,11 +40,13 @@ body:
     id: platform
     attributes:
       label: Platform
-      description: Required for desktop bugs.
       options:
         - macOS (Apple Silicon)
         - macOS (Intel)
         - Windows
+        - iOS
+        - Android
+        - Web browser
         - Linux
         - N/A (not platform-specific)
     validations:
@@ -52,10 +58,9 @@ body:
       label: Steps To Reproduce
       description: Provide exact steps to reproduce.
       placeholder: |
-        1. Run `mise run dev:desktop`
-        2. Open ...
-        3. Click ...
-        4. Observe ...
+        1. Open ...
+        2. Click ...
+        3. Observe ...
     validations:
       required: true
 
@@ -71,6 +76,7 @@ body:
     id: actual
     attributes:
       label: Actual Behavior
+      description: You can drop screenshots here.
       placeholder: What actually happens?
     validations:
       required: true
@@ -79,15 +85,17 @@ body:
     id: logs
     attributes:
       label: Logs / Error Output
-      description: Terminal output, Rust backtrace, browser/Tauri devtools console, or screenshots.
+      description: Terminal output, Rust backtrace, or browser/Tauri devtools console. Text only.
       render: shell
 
   - type: input
     id: environment
     attributes:
       label: Environment
-      description: OS version and toolchain (from `mise --version`, `node -v`, `rustc -V`).
-      placeholder: "macOS 15.x, mise 2026.x, Node 24.x, pnpm 9.x, Rust stable, Xcreener 0.1.0"
+      description: Xcreener version or commit, OS version, and browser for web bugs. Add `node -v` and `rustc -V` if you build from source.
+      placeholder: "Xcreener 0.1.0, macOS 15.5"
+    validations:
+      required: true
 
   - type: checkboxes
     id: checks
@@ -97,6 +105,5 @@ body:
         - label: I checked existing issues to avoid duplicates.
           required: true
         - label: I can reproduce this issue consistently.
-          required: true
         - label: I included enough details to investigate.
           required: true

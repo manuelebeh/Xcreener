@@ -1,6 +1,8 @@
 ## What and why
 
-<!-- One or two sentences. Link the issue if there is one. -->
+<!-- One or two sentences. Link the issue if there is one: Closes #xx -->
+<!-- The PR title becomes the commit on main. Use Conventional Commits: type(scope): subject -->
+<!-- First contribution? The CLA bot will ask you to sign with a comment. -->
 
 ## Acceptance criteria and proof
 

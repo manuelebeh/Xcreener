@@ -6,6 +6,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Skip releases too fresh to be trusted. Security updates ignore this.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
     # Expo SDK pins these: bump them with `expo install` during an SDK upgrade, not one by one.
     ignore:
@@ -33,6 +36,8 @@ updates:
     directory: /apps/desktop/src-tauri
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     groups:
       cargo-minor-and-patch:
@@ -42,6 +47,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 3
     groups:
       actions:
         patterns: ['*']

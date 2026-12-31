@@ -10,6 +10,12 @@ Before your first pull request is merged, you must sign the [Contributor License
 
 The Xcreener name and logo are not covered by the code licenses: see [TRADEMARKS.md](TRADEMARKS.md).
 
+## Find something to work on
+
+Issues labeled [`good first issue`](https://github.com/manuelebeh/xcreener/labels/good%20first%20issue) or [`help wanted`](https://github.com/manuelebeh/xcreener/labels/help%20wanted) are open to everyone. For a new feature or a large change, open an issue first and wait for a maintainer to agree on the scope.
+
+New issues start with `status:triage`. Maintainers then set the priority, and the severity for a bug. The full list of labels is in [`.github/labels.json`](.github/labels.json).
+
 ## Workflow
 
 1. Set up the repo with the steps in the [README](README.md#getting-started), then run `mise run install-hooks`.
@@ -20,4 +26,4 @@ The Xcreener name and logo are not covered by the code licenses: see [TRADEMARKS
 
 ## Security issues
 
-Do not open a public issue for a vulnerability. Use [GitHub private vulnerability reporting](../../security/advisories/new) or write to hello@emmanuelebeh.dev instead.
+Do not open a public issue for a vulnerability. Follow [SECURITY.md](SECURITY.md).
