@@ -13,12 +13,10 @@ Rewrite prose so it sounds human: direct, specific, varied rhythm. Inspired by
 
 | Layer | Role |
 |-------|------|
-| `AGENTS.md` → Behavioral guidelines | Always-on for Cursor, Codex, Copilot, Gemini, Claude |
-| `.cursor/rules/no-ai-slop.mdc` | Cursor `alwaysApply` mirror (keep in sync with AGENTS.md) |
+| `AGENTS.md` → Working rules | Always-on summary for every agent |
 | This skill | Full process + phrase/structure lists for deep rewrites |
 
-Edit the always-on bullets in `AGENTS.md` first, then mirror into the Cursor rule.
-Edit this skill for process depth (`phrases.md`, `structures.md`, `patterns.md`).
+Edit the always-on line in `AGENTS.md` for the summary. Edit this skill for process depth (`phrases.md`, `structures.md`, `patterns.md`).
 
 ## When to apply
 

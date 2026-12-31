@@ -7,7 +7,7 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 | Phase 1. Audit | Terminé | Rapport privé |
 | 0. Rendre la base verte | Terminé | `pnpm audit --prod --audit-level high` en code 0, 88/88 tâches lint, types et tests, `git hook run pre-push` lance les tests |
 | 1. Sécurité | Terminé | Session Claude Code réelle : faux fichier d'environnement, force push, `reset --hard` et suppression récursive refusés. Sous sandbox, Vite reçoit `EPERM` sur son fichier d'environnement et 88/88 tâches passent |
-| 2. Contexte | À faire | |
+| 2. Contexte | Terminé | `AGENTS.md` : 142 à 52 lignes. Une seule source de règles par app (`.claude/rules/`). Cursor retiré. ADR 019 et 020 |
 | 3. Vérification de base | À faire | |
 | 4. Garde-fous automatiques | À faire | |
 | 5. Pilotage et revue | À faire | |
@@ -20,6 +20,7 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 2. `entitlement.test.ts` simule l'écriture de l'état OAuth dans Redis. Ses assertions n'ont pas changé.
 3. Télémétrie : désactivée par défaut, activée seulement avec consentement.
 4. L'audit reste privé.
+5. Cursor n'est plus pris en charge : `.cursor/` est supprimé, ses règles utiles sont dans `AGENTS.md` et `.claude/rules/`.
 
 ## Limites connues
 
@@ -30,4 +31,4 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 
 ## Suites hors de ce chantier
 
-- Aligner Sentry côté web sur la décision 3.
+- Aligner Sentry côté web, le mode développement du desktop et les événements d'affiliation de l'API sur la décision 3 (ADR 019).

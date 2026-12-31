@@ -12,10 +12,9 @@ Everything here is tracked in git. Strategy, audits and marketing notes live in 
 
 - A technical decision with trade-offs: new ADR in `architecture/adr/`, next number, same template as the others.
 - Steps someone has to run (setup, release, credentials): `guides/`.
-- What shipped when: `product/`.
 - Test or audit results about the shipped code that carry no exploitable detail: `quality/`.
 - Requirements, pricing, KPIs, security findings, competitor and market research, SEO plans: `internal/` (never committed).
 
 `docs/internal/` layout, for reference: `audits/` (platform and security audits, written by the `platform-audit` skill), `strategy/`, `marketing/`, `product/requirements.md`, plus the original `Cahier des Charges.md`.
 
-Also see [`AGENTS.md`](../AGENTS.md) for agent rules, [`design.md`](../design.md) for the visual system, and [`.cursor/rules/`](../.cursor/rules/) for per-app architecture rules.
+Also see [`AGENTS.md`](../AGENTS.md) for agent rules, [`design.md`](../design.md) for the visual system, and [`.claude/rules/`](../.claude/rules/) for per-app architecture rules.

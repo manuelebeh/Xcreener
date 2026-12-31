@@ -45,4 +45,4 @@ mise run dev:mobile:ios        # first run does prebuild + simulator
 mise run dev:mobile:android    # needs an emulator
 ```
 
-Store builds and signing: [mobile signing](release-signing-mobile.md). Architecture rules: [`.cursor/rules/mobile-architecture.mdc`](../../.cursor/rules/mobile-architecture.mdc).
+Store builds and signing: [mobile signing](release-signing-mobile.md). Architecture rules: [`.claude/rules/mobile-architecture.md`](../../.claude/rules/mobile-architecture.md).

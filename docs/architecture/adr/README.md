@@ -22,3 +22,5 @@ One file per decision, numbered in the order they were taken. All are accepted. 
 | [016](016-affiliate-program.md) | Affiliate program (Rewardful + Stripe) |
 | [017](017-i18n.md) | Internationalization (FR, DE, JP) |
 | [018](018-cross-device-sync.md) | Cross-device sync |
+| [019](019-telemetry-consent.md) | Telemetry off until the user consents |
+| [020](020-api-key-prefix.md) | API keys keep the `sg_live_` prefix |

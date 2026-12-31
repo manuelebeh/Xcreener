@@ -2,6 +2,6 @@
 
 Canonical Agent Skills are at [`.agents/skills/`](../../.agents/skills/).
 
-GitHub Copilot, Codex, and Gemini CLI discover that path natively. Cursor and Claude Code use symlinks under `.cursor/skills/` and `.claude/skills/`.
+GitHub Copilot, Codex, and Gemini CLI discover that path natively. Claude Code uses symlinks under `.claude/skills/`.
 
-This directory is intentionally empty of skill packages so Copilot does not list the same skill three times.
+This directory is intentionally empty of skill packages so Copilot does not list the same skill twice.
