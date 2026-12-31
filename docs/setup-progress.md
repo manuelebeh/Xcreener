@@ -10,9 +10,9 @@ Niveau visé : 2, vérification. Branche : `agentic-setup`. L'audit détaillé e
 | 2. Contexte | Terminé | `AGENTS.md` : 142 à 52 lignes. Une seule source de règles par app (`.claude/rules/`). Cursor retiré. ADR 019 et 020 |
 | 3. Vérification de base | Terminé | `./test.sh` : code 0 en 13 s, 8 s avec cache. Code 1 avec trois défauts introduits exprès (facturation, `state` OAuth, format Rust), puis annulés. 17 tests de facturation et 15 de connexion mobile |
 | 4. Garde-fous automatiques | Terminé | 45 cas testés pour la garde Bash. Hook `Stop` : code 2 sur un test cassé, arrêt au 3e échec, 1 s si rien n'a changé. Nouvelle paire circulaire refusée par `lint` |
-| 5. Pilotage et revue | À faire | |
+| 5. Pilotage et revue | Terminé | Skill `dev-loop`, agent `reviewer` (lecture seule), gabarit de PR, `docs/journal-steering.md`. Le relecteur a trouvé un bug de facturation introduit exprès et le test modifié pour le cacher |
 | 6. Orchestration et CI d'agents | Hors périmètre au niveau 2 | |
-| Vérification finale | À faire | |
+| Vérification finale | Terminé | `./test.sh` en code 0. Lecture d'un fichier d'environnement et `git -C … reset --hard` refusés. Test cassé : session renvoyée au travail deux fois |
 
 ## Décisions prises
 
