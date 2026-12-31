@@ -1003,8 +1003,8 @@ importers:
         specifier: ^11.1.2
         version: 11.1.2(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))
       '@storybook/react':
-        specifier: ^10.6.9
-        version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))(typescript@5.8.3)
+        specifier: ^11.1.2
+        version: 11.1.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-docgen-typescript@2.4.0(typescript@5.8.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))(typescript@5.8.3)
       '@storybook/react-vite':
         specifier: ^10.6.9
         version: 10.6.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@4.62.0)(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))(typescript@5.8.3)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -4816,6 +4816,27 @@ packages:
       '@types/react-dom':
         optional: true
       typescript:
+        optional: true
+
+  '@storybook/react@11.1.2':
+    resolution: {integrity: sha512-vg61oGgJDiJ+fYqBcvQfR+1oeD0gz50pyM3SKv0Iol3q9Lp9p2CCmVah/YrJVxCxYASRuVvKZGCM2b8lR6/X/A==}
+    peerDependencies:
+      '@types/react': ^18.0.0 || ^19.0.0
+      '@types/react-dom': ^18.0.0 || ^19.0.0
+      react: ^18.0.0 || ^19.0.0
+      react-docgen: ^8.0.2
+      react-docgen-typescript: ^2.2.2
+      react-dom: ^18.0.0 || ^19.0.0
+      storybook: ^11.1.2
+      typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+      react-docgen:
+        optional: true
+      react-docgen-typescript:
         optional: true
 
   '@swc/helpers@0.5.24':
@@ -13866,6 +13887,18 @@ snapshots:
       typescript: 5.8.3
     transitivePeerDependencies:
       - supports-color
+
+  '@storybook/react@11.1.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-docgen-typescript@2.4.0(typescript@5.8.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))(typescript@5.8.3)':
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      storybook: 10.6.9(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1)
+      typescript: 5.8.3
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+      react-docgen: 8.0.4
+      react-docgen-typescript: 2.4.0(typescript@5.8.3)
 
   '@swc/helpers@0.5.24': {}
 
