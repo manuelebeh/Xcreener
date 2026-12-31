@@ -36,4 +36,4 @@ Biome only - root `biome.json` extends `@xcreener/biome-config`. No ESLint or Pr
 
 ## UI polish
 
-Use the `design-taste-frontend` skill for visual QA on new UI. Read `design.md` before changes: desktop editor is a canvas stage on the left with a docked inspector on the right, and a segmented top toolbar.
+Read `design.md` before changes and check new UI against it: desktop editor is a canvas stage on the left with a docked inspector on the right, and a segmented top toolbar.
