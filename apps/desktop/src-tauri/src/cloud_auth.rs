@@ -185,6 +185,8 @@ async fn request_tokens(
 ) -> Result<TokenResponse, TokenError> {
     // reqwest is built without a default rustls provider (same setup as the updater plugin).
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        // Deprecated for lack of post-quantum support. aws-lc-rs has it but needs a C toolchain.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     let client = reqwest::Client::builder()
