@@ -960,7 +960,8 @@ describe.skipIf(!databaseUrl)('API security regressions (Postgres)', () => {
       workspaceId: string,
       status: Stripe.Subscription.Status,
       created: number,
-      id = `evt_${crypto.randomUUID()}`
+      id = `evt_${crypto.randomUUID()}`,
+      subscriptionId = `sub_${workspaceId}`
     ) {
       const payload = JSON.stringify({
         id,
@@ -969,7 +970,7 @@ describe.skipIf(!databaseUrl)('API security regressions (Postgres)', () => {
         created,
         data: {
           object: {
-            id: `sub_${workspaceId}`,
+            id: subscriptionId,
             object: 'subscription',
             status,
             customer: 'cus_test',
@@ -1020,6 +1021,23 @@ describe.skipIf(!databaseUrl)('API security regressions (Postgres)', () => {
 
       expect(late.statusCode).toBe(200);
       expect(await planOf(workspaceId)).toBe('free');
+    });
+
+    it('keeps the plan when a replaced subscription is canceled', async () => {
+      const workspaceId = await paidWorkspace('replaced');
+      const now = Math.floor(Date.now() / 1000);
+
+      await sendEvent('customer.subscription.updated', workspaceId, 'active', now - 100);
+      await sendEvent(
+        'customer.subscription.deleted',
+        workspaceId,
+        'canceled',
+        now,
+        'evt_old',
+        `sub_old_${run}`
+      );
+
+      expect(await planOf(workspaceId)).toBe('team_pro');
     });
 
     it('treats a replayed event as a no-op', async () => {

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   can,
   canAddMember,
+  canStartCheckout,
   hasApiAccess,
   hasEnterpriseIntegrationsAccess,
   hasMinRole,
   isInvitationExpired,
   isPaidPlan,
+  isSubscriptionOpen,
   MAX_MEMBERS_TEAM_STARTER,
   maxMembersForPlan,
   parseUsagePeriod,
@@ -66,6 +68,21 @@ describe('team-core plan limits', () => {
     expect(isPaidPlan('free')).toBe(false);
     expect(isPaidPlan('team_starter')).toBe(true);
     expect(isPaidPlan('team_pro')).toBe(true);
+  });
+
+  it('treats a subscription as open until Stripe has ended it', () => {
+    expect(isSubscriptionOpen('active')).toBe(true);
+    expect(isSubscriptionOpen('unpaid')).toBe(true);
+    expect(isSubscriptionOpen('canceled')).toBe(false);
+    expect(isSubscriptionOpen('incomplete_expired')).toBe(false);
+    expect(isSubscriptionOpen(null)).toBe(false);
+  });
+
+  it('offers checkout only without a paid plan or an open subscription', () => {
+    expect(canStartCheckout('free', null)).toBe(true);
+    expect(canStartCheckout('free', 'canceled')).toBe(true);
+    expect(canStartCheckout('free', 'unpaid')).toBe(false);
+    expect(canStartCheckout('team_pro', 'active')).toBe(false);
   });
 
   it('gates enterprise integrations to team pro', () => {

@@ -1,6 +1,6 @@
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import type { CollabDocumentState } from '@xcreener/collab-core';
-import { isPaidPlan } from '@xcreener/team-core';
+import { canStartCheckout, isPaidPlan } from '@xcreener/team-core';
 import { Button } from '@xcreener/ui';
 import { useCallback, useState } from 'react';
 import { isCloudConfigured } from '@/modules/cloud/config';
@@ -21,6 +21,8 @@ export function CollabBar({ embedded = false }: { embedded?: boolean }) {
   const statusMessage = useCollabStore((s) => s.statusMessage);
   const setDocumentId = useCollabStore((s) => s.setDocumentId);
   const startCheckout = useTeamStore((s) => s.startCheckout);
+  const openBillingPortal = useTeamStore((s) => s.openBillingPortal);
+  const billing = useTeamStore((s) => s.billing);
   const isAuthenticated = useCloudAuthStore((s) => s.isAuthenticated);
   const activeWorkspace = useTeamStore((s) =>
     s.workspaces.find((workspace) => workspace.id === s.activeWorkspaceId)
@@ -51,6 +53,16 @@ export function CollabBar({ embedded = false }: { embedded?: boolean }) {
       setLoading(false);
     }
   }, [activeWorkspace, exportImage, setDocumentId]);
+
+  const upgrade = async (open: () => Promise<void>) => {
+    try {
+      await open();
+    } catch (error) {
+      useCollabStore
+        .getState()
+        .setStatusMessage(error instanceof Error ? error.message : 'Could not open billing');
+    }
+  };
 
   const copyLink = useCallback(async () => {
     const url = document?.collabUrl;
@@ -90,11 +102,22 @@ export function CollabBar({ embedded = false }: { embedded?: boolean }) {
               Collaboration requires Team Starter or Team Pro. Upgrade your workspace in Settings →
               Team.
             </p>
-            {activeWorkspace.role === 'admin' ? (
-              <Button type="button" size="sm" onClick={() => void startCheckout('team_starter')}>
+            {activeWorkspace.role !== 'admin' ? null : canStartCheckout(
+                activeWorkspace.plan,
+                billing?.status
+              ) ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void upgrade(() => startCheckout('team_starter'))}
+              >
                 Upgrade workspace
               </Button>
-            ) : null}
+            ) : (
+              <Button type="button" size="sm" onClick={() => void upgrade(openBillingPortal)}>
+                Manage subscription
+              </Button>
+            )}
           </div>
         ) : (
           <Button type="button" onClick={() => void startCollab()} disabled={loading}>

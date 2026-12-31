@@ -14,6 +14,15 @@ import { getValidAccessToken } from '@/modules/cloud/auth';
 import { getApiUrl } from '@/modules/cloud/config';
 import { getWorkspaceHeaders } from './headers';
 
+export class TeamApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
+
 export async function teamFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const accessToken = await getValidAccessToken();
   if (!accessToken) {
@@ -37,7 +46,10 @@ export async function teamFetch<T>(path: string, init: RequestInit = {}): Promis
 
   if (!response.ok) {
     const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(payload?.error ?? `Request failed (${response.status})`);
+    throw new TeamApiError(
+      payload?.error ?? `Request failed (${response.status})`,
+      response.status
+    );
   }
 
   if (response.status === 204) {

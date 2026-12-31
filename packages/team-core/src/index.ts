@@ -80,6 +80,16 @@ export function isPaidPlan(plan: WorkspacePlan): boolean {
   return plan === 'team_starter' || plan === 'team_pro';
 }
 
+/** False once Stripe has ended the subscription. An unpaid one still exists and can be settled. */
+export function isSubscriptionOpen(status: string | null | undefined): boolean {
+  return Boolean(status) && status !== 'canceled' && status !== 'incomplete_expired';
+}
+
+/** Otherwise the workspace changes or settles its subscription in the billing portal. */
+export function canStartCheckout(plan: WorkspacePlan, status: string | null | undefined): boolean {
+  return !isPaidPlan(plan) && !isSubscriptionOpen(status);
+}
+
 export function hasApiAccess(plan: WorkspacePlan): boolean {
   return plan === 'team_pro';
 }

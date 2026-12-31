@@ -1,4 +1,4 @@
-import { isPaidPlan } from '@xcreener/team-core';
+import { canStartCheckout } from '@xcreener/team-core';
 import { Button } from '@xcreener/ui';
 import { useState } from 'react';
 import { useTeamStore } from '../store';
@@ -53,7 +53,7 @@ export function BillingSection() {
           Fewer seats than editors and admins. Update subscription in Stripe.
         </p>
       ) : null}
-      {!isPaidPlan(activeWorkspace.plan) ? (
+      {canStartCheckout(activeWorkspace.plan, billing?.status) ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={() => void handleCheckout('team_starter')}>
             Upgrade to Team Starter

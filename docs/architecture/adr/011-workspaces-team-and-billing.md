@@ -49,6 +49,7 @@ Permission checks via `can(role, action)` in `team-core`; API enforces with `req
 - Plans: `free` (1 member), `team_starter` (max 5 editors or admins, unlimited viewers), `team_pro` (unlimited seats)
 - Stripe Checkout subscription; quantity = billable members (editors and admins, never viewers). A join, a removal or a role change updates the quantity with proration (`apps/api/src/services/seat-sync.ts`)
 - Webhooks update `workspace_subscriptions` and `workspaces.plan`
+- One open subscription per workspace: Checkout answers 409 until Stripe has ended the current one, and the desktop opens the Customer Portal instead. Webhook events about a replaced subscription are ignored
 - Sandbox keys for dev; Customer Portal for self-service
 
 ### SSO (Team Pro)
