@@ -13,7 +13,7 @@ on:
   push:
     branches: [main]
     paths: *native-paths
-  # Windows and macOS bill at 2x and 10x: they run nightly, push and PR runs check Linux only.
+  # macOS runs nightly only. Windows also runs on pull requests that change Rust code or the native tests.
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.check.outputs.run }}
+      os: ${{ steps.os.outputs.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +45,18 @@ jobs:
             echo run=true >> "$GITHUB_OUTPUT"
           fi
 
+      # Linux does not compile the Windows code: without this, a pull request can break Windows and stay green.
+      # A pull request is checked out as its merge commit, so HEAD^1 is the base branch.
+      - id: os
+        run: |
+          os='["ubuntu-24.04", "windows-latest"]'
+          if [ "$GITHUB_EVENT_NAME" = push ] || { [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            apps/desktop/src-tauri apps/desktop/e2e-native apps/desktop/wdio.conf.ts \
+            apps/desktop/scripts/run-native-e2e.mjs .github/workflows/e2e-native.yml; }; then
+            os='["ubuntu-24.04"]'
+          fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+
   native-e2e-webdriver:
     name: WebDriver (${{ matrix.os }})
     needs: changed
@@ -52,9 +65,11 @@ jobs:
       fail-fast: false
       matrix:
         # 24.04: PipeWire 1.0 headers match libspa 0.9 (xcap). jammy 0.3.48 breaks the build.
-        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'push') && '["ubuntu-24.04"]' || '["ubuntu-24.04", "windows-latest"]') }}
+        os: ${{ fromJSON(needs.changed.outputs.os) }}
 
     runs-on: ${{ matrix.os }}
+    # A normal run takes 8 to 17 minutes.
+    timeout-minutes: 45
     env:
       # The Tauri dependency tree fills the Linux runner disk with debug info: keep symbols out of CI builds.
       CARGO_PROFILE_DEV_DEBUG: '0'
