@@ -37,7 +37,7 @@ impl OcrEngine for WindowsOcrEngine {
             for line in ocr_lines {
                 let text = line
                     .Text()
-                    .map(|value| value.to_string())
+                    .map(|value| value.to_string_lossy())
                     .unwrap_or_default();
                 if text.trim().is_empty() {
                     continue;
