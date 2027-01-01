@@ -1,13 +1,18 @@
+import { clsx } from 'clsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { CollabMenu } from '@/modules/collab/components/CollabMenu';
+import { CommentPins } from '@/modules/collab/components/CommentPins';
 import { RemoteCursorsOverlay } from '@/modules/collab/components/RemoteCursorsOverlay';
 import { useCollabPointerPresence } from '@/modules/collab/hooks/useCollabSession';
 import { useCollabStore } from '@/modules/collab/store';
+import { useWhereabouts } from '@/modules/export/hooks/useWhereabouts';
 import { usePremiumAccess } from '@/modules/licensing/premiumAccess';
 import { RedactionOverlay } from '@/modules/redaction/components/RedactionOverlay';
 import { useSettingsStore } from '@/modules/settings/store';
 import { loadWatermarkLogoImage, watermarkFromSettings } from '@/modules/settings/watermark';
 import { TextLayer } from '@/modules/text-extraction/components/TextLayer';
+import { THIS_DEVICE } from '@/shared/lib/platform';
 import { computeLayout } from '../engine/computeLayout';
 import { fitPreviewSize } from '../engine/fitPreviewSize';
 import { getPresetById, getPresetLabel } from '../engine/presets';
@@ -26,6 +31,12 @@ import { ZoomMenu } from './ZoomMenu';
 
 /** Stage padding (p-8) around the preview, subtracted from the measured stage size. */
 const STAGE_PADDING = 64;
+
+const WHEREABOUTS = {
+  shared: 'Shared',
+  backup: 'Cloud backup on',
+  local: `Editing on ${THIS_DEVICE}`,
+};
 
 export function Canvas() {
   const screenshot = useEditorStore((s) => s.screenshot);
@@ -85,7 +96,9 @@ export function Canvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [textEditRequest, setTextEditRequest] = useState<TextEditRequest | null>(null);
-  const _documentId = useCollabStore((s) => s.documentId);
+  const live = useCollabStore((s) => s.documentId !== null);
+  const whereabouts = useWhereabouts();
+  const participantCount = useCollabStore((s) => s.participants.length);
   const commentMode = useCollabStore((s) => s.commentMode);
   const setPendingAnchor = useCollabStore((s) => s.setPendingAnchor);
 
@@ -229,7 +242,7 @@ export function Canvas() {
   useViewZoomShortcuts(displayScale);
 
   const exportLabel = layout
-    ? `${layout.canvasWidth} × ${layout.canvasHeight}px · final render`
+    ? `${Math.round(layout.canvasWidth)} × ${Math.round(layout.canvasHeight)}`
     : null;
 
   const presetLabel = frame ? getPresetLabel(frame) : 'Auto';
@@ -262,6 +275,7 @@ export function Canvas() {
               layoutHeight={layout.canvasHeight}
               displayScale={displayScale}
             />
+            <CommentPins />
             <TextEditorOverlay
               request={textEditRequest}
               displayScale={displayScale}
@@ -270,21 +284,38 @@ export function Canvas() {
             <RedactionOverlay displayScale={displayScale} />
             <TextLayer displayScale={displayScale} />
           </div>
-        ) : screenshot ? (
-          <p className="m-auto text-sm text-muted">Preparing preview…</p>
         ) : (
-          <p className="m-auto text-sm text-muted" data-testid="canvas-empty-state">
-            Capture a screenshot, or import, drop or paste an image, to start beautifying
-          </p>
+          <p className="m-auto text-sm text-muted">Preparing preview…</p>
         )}
       </div>
 
-      <div className="flex h-7 shrink-0 items-center justify-between gap-2 border-t border-border bg-background px-3">
-        <p className="text-xs text-muted">Export preview</p>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-background px-3 py-1 text-[13px]">
+        <div className="flex min-w-0 items-center gap-2">
+          <p
+            className={clsx(
+              'shrink-0 rounded-sm px-2 py-0.5 font-medium',
+              live || whereabouts !== 'local'
+                ? 'bg-out-soft text-out-ink'
+                : 'bg-fill text-foreground'
+            )}
+          >
+            {live
+              ? `Live session${
+                  participantCount > 0
+                    ? ` · ${participantCount} ${participantCount === 1 ? 'person' : 'people'}`
+                    : ''
+                }`
+              : WHEREABOUTS[whereabouts]}
+          </p>
+          <CollabMenu />
+        </div>
         {layout ? (
-          <div className="flex items-center gap-1">
-            <p className="text-xs text-muted tabular-nums" data-testid="canvas-export-meta">
-              {presetLabel} · {exportLabel} ·
+          <div className="flex shrink-0 items-center gap-3">
+            <p
+              className={clsx('text-muted tabular-nums', live && 'hidden')}
+              data-testid="canvas-export-meta"
+            >
+              {presetLabel} · {exportLabel}
             </p>
             <ZoomMenu scale={displayScale} />
           </div>

@@ -1,12 +1,10 @@
 import type { DetectionKind } from '@xcreener/redaction-core';
 import { useCallback } from 'react';
 import { captureRedactionTriggered } from '@/integrations/posthog/events';
-import type { BlurAnnotation } from '@/modules/editor/annotations/types';
-import { selectRenderInput, useEditorStore } from '@/modules/editor/store';
+import { useEditorStore } from '@/modules/editor/store';
 import { detectSensitiveData } from '@/tauri/commands';
 import { useRedactionStore } from '../store';
-import type { Detection } from '../types';
-import { mapRegionToLayout } from '../utils/mapToLayout';
+import { keepIds, maskDetections, openDetections } from '../utils/masks';
 import { screenshotToPngBytes } from '../utils/screenshotToPngBytes';
 
 function toDetectionKind(kind: string): DetectionKind {
@@ -27,103 +25,74 @@ function createDetectionId(): string {
   return crypto.randomUUID();
 }
 
-function detectionsToBlurAnnotations(detections: Detection[]): BlurAnnotation[] {
-  const input = selectRenderInput(useEditorStore.getState());
-  if (!input) {
-    return [];
-  }
-  const { mode, color } = useRedactionStore.getState().style;
-
-  return detections.map((detection) => {
-    const rect = mapRegionToLayout(detection, input);
-    return {
-      type: 'blur' as const,
-      id: crypto.randomUUID(),
-      x: rect.x,
-      y: rect.y,
-      width: rect.width,
-      height: rect.height,
-      mode,
-      intensity: 12,
-      ...(mode === 'solid' ? { color } : {}),
-    };
-  });
-}
+let latestScan = 0;
 
 export function useRedactionScan() {
-  const scan = useCallback(async () => {
+  /** 'stale' when the bitmap was replaced meanwhile, or when a newer scan took over. */
+  const scan = useCallback(async (): Promise<'done' | 'stale'> => {
     const screenshot = useEditorStore.getState().screenshot;
     if (!screenshot) {
-      return;
+      return 'done';
     }
 
-    const { setStatus, setDetections, setError, clear } = useRedactionStore.getState();
-    clear();
+    const { setStatus, setDetections, setError } = useRedactionStore.getState();
+    const run = ++latestScan;
+    const isStale = () => run !== latestScan || useEditorStore.getState().screenshot !== screenshot;
     setStatus('scanning');
 
     try {
       const bytes = await screenshotToPngBytes(screenshot);
       const regions = await detectSensitiveData(bytes);
+      if (isStale()) {
+        return 'stale';
+      }
       const detections = regions.map((region) => ({
         ...region,
         kind: toDetectionKind(region.kind),
         id: createDetectionId(),
       }));
-      setDetections(detections);
+      setDetections(keepIds(detections, useRedactionStore.getState().detections));
     } catch (error) {
+      if (isStale()) {
+        return 'stale';
+      }
       const message = error instanceof Error ? error.message : String(error);
       setError(message);
     }
+    return 'done';
   }, []);
 
   const maskAll = useCallback((auto = false) => {
-    const { detections: found, enabledKinds } = useRedactionStore.getState();
-    const detections = found.filter((detection) => enabledKinds.includes(detection.kind));
+    const { enabledKinds } = useRedactionStore.getState();
+    const detections = openDetections().filter((detection) =>
+      enabledKinds.includes(detection.kind)
+    );
     if (detections.length === 0) {
       return;
     }
 
-    const editor = useEditorStore.getState();
-    editor.pushHistory();
-    for (const annotation of detectionsToBlurAnnotations(detections)) {
-      editor.addAnnotation(annotation);
-    }
+    maskDetections(detections);
 
     captureRedactionTriggered({
       auto_or_manual: auto ? 'auto' : 'manual',
       types_detected: [...new Set(detections.map((detection) => detection.kind))],
       count: detections.length,
     });
-
-    // Detections of kinds the user switched off stay listed so they can still be masked one by one.
-    const remaining = found.filter((detection) => !enabledKinds.includes(detection.kind));
-    if (remaining.length === 0) {
-      useRedactionStore.getState().clear();
-    } else {
-      useRedactionStore.getState().setDetections(remaining);
-    }
   }, []);
 
   const maskOne = useCallback((id: string) => {
-    const detection = useRedactionStore.getState().detections.find((item) => item.id === id);
+    const detection = openDetections().find((item) => item.id === id);
     if (!detection) {
       return;
     }
 
-    const editor = useEditorStore.getState();
-    editor.pushHistory();
-    const [annotation] = detectionsToBlurAnnotations([detection]);
-    if (annotation) {
-      editor.addAnnotation(annotation);
-    }
+    maskDetections([detection]);
 
     captureRedactionTriggered({
       auto_or_manual: 'manual',
       types_detected: [detection.kind],
       count: 1,
     });
-
-    useRedactionStore.getState().removeDetection(id);
   }, []);
 
   return { scan, maskAll, maskOne };

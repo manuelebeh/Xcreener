@@ -13,6 +13,8 @@ export interface BalanceState {
   /** Width of the band of `insetColor` around the content, in capture pixels. */
   inset: number;
   insetColor: string;
+  /** What `output` was drawn with; the values above can be one redraw ahead. */
+  applied: { balance: boolean; inset: number };
   /** Untouched copy of the capture; every adjustment is redrawn from it. */
   source: ImageBitmap | null;
   analysis: ContentAnalysis | null;
@@ -29,6 +31,7 @@ export const useBalanceStore = create<BalanceState>((set, get) => ({
   balance: false,
   inset: 0,
   insetColor: DEFAULT_INSET_COLOR,
+  applied: { balance: false, inset: 0 },
   source: null,
   analysis: null,
   output: null,
@@ -41,6 +44,7 @@ export const useBalanceStore = create<BalanceState>((set, get) => ({
       balance: false,
       inset: 0,
       insetColor: DEFAULT_INSET_COLOR,
+      applied: { balance: false, inset: 0 },
       source: null,
       analysis: null,
       output,

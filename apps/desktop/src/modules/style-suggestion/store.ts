@@ -9,6 +9,8 @@ interface StyleSuggestionState {
   suggestion: StyleSuggestion | null;
   confidence: number;
   error: string | null;
+  /** Capture the suggestion is about. */
+  captureId: number | null;
   setClassifying: () => void;
   setReady: (contentClass: ContentClass, suggestion: StyleSuggestion, confidence: number) => void;
   setError: (message: string) => void;
@@ -22,6 +24,7 @@ export const useStyleSuggestionStore = create<StyleSuggestionState>((set) => ({
   suggestion: null,
   confidence: 0,
   error: null,
+  captureId: null,
 
   setClassifying: () =>
     set({

@@ -35,7 +35,7 @@ const ANY_COLOR =
   'conic-gradient(from 90deg, #d98b8b, #dcc48a, #9cc29a, #8fb6d4, #a99bd0, #d98b8b)';
 
 /** CSS twin of what the canvas draws. */
-function gradientCss({ angle, stops, mesh }: GradientPreset): string {
+export function gradientCss({ angle, stops, mesh }: GradientPreset): string {
   if (mesh) {
     const blobs = mesh.blobs.map(
       (blob) =>
@@ -91,7 +91,7 @@ function ColorField({
   onChange: (color: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-foreground">
+    <label className="flex items-center justify-between gap-2 text-[13px] text-foreground">
       {label}
       <input
         type="color"
@@ -143,7 +143,13 @@ export function BackgroundOptions() {
       return;
     }
     try {
-      updateBackground({ type: 'image', source: await createImageBitmap(file) });
+      const { captureId } = useEditorStore.getState();
+      const source = await createImageBitmap(file);
+      if (useEditorStore.getState().captureId !== captureId) {
+        source.close();
+        return;
+      }
+      updateBackground({ type: 'image', source });
     } catch {
       // Ignore invalid image files.
     }
@@ -237,7 +243,7 @@ export function BackgroundOptions() {
       ) : null}
 
       {tab === 'image' ? (
-        <label className="flex items-center gap-2 text-xs text-foreground">
+        <label className="flex items-center gap-2 text-[13px] text-foreground">
           <input
             type="file"
             accept="image/*"

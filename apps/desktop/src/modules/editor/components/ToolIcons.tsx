@@ -20,15 +20,7 @@ const paths: Record<EditorTool, ReactNode> = {
       <path d="m11.5 7 1.5-1.5 3 3L14.5 10" />
     </>
   ),
-  blur: (
-    <>
-      <circle cx="7" cy="7" r="1" />
-      <circle cx="13" cy="7" r="1" />
-      <circle cx="10" cy="10" r="1" />
-      <circle cx="7" cy="13" r="1" />
-      <circle cx="13" cy="13" r="1" />
-    </>
-  ),
+  blur: <path d="M10 3c3 3.5 5 6 5 8.5a5 5 0 0 1-10 0C5 9 7 6.5 10 3Z" />,
 };
 
 export function ToolIcon({ tool }: { tool: EditorTool }) {
@@ -39,7 +31,7 @@ export function ToolIcon({ tool }: { tool: EditorTool }) {
       className="size-[18px]"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
     >

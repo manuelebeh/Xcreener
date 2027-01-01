@@ -1,5 +1,7 @@
+import { clsx } from 'clsx';
+import { type ReactNode, useState } from 'react';
 import { BalanceBar } from '@/modules/balance';
-import { CollabMenu } from '@/modules/collab/components/CollabMenu';
+import { CommentsPanel } from '@/modules/collab/components/CommentsPanel';
 import { useCollabSession } from '@/modules/collab/hooks/useCollabSession';
 import { useCollabStore } from '@/modules/collab/store';
 import { ExportBar } from '@/modules/export/components/ExportBar';
@@ -8,6 +10,7 @@ import { useAutoRedaction } from '@/modules/redaction/hooks/useAutoRedaction';
 import { StyleSuggestionBar } from '@/modules/style-suggestion/components/StyleSuggestionBar';
 import { useAutoStyleSuggestion } from '@/modules/style-suggestion/hooks/useAutoStyleSuggestion';
 import { TextExtractionBar, useAutoTextExtraction } from '@/modules/text-extraction';
+import { Icon } from '@/shared/components/Icon';
 import { useCustomPresetsLoader } from '../hooks/useCustomPresets';
 import { useEditorStore } from '../store';
 import {
@@ -16,83 +19,141 @@ import {
   useHasAnnotationOptions,
 } from './AnnotationToolbar';
 import { Canvas } from './Canvas';
-import { EditorSection, EditorToolsPanel } from './EditorSection';
+import { FormatStrip } from './FormatStrip';
 import { PresetBar } from './PresetBar';
-import { StyleBar } from './StyleBar';
+import { PresetPicker } from './PresetPicker';
+import { BackgroundControls, CaptureControls } from './StyleBar';
+import { TemplatePicker } from './TemplatePicker';
 import { TitleBar } from './TitleBar';
 
-export function EditorView() {
+const TABS = [
+  { id: 'scene', label: 'Scene', icon: 'color' },
+  { id: 'capture', label: 'Capture', icon: 'frame' },
+  { id: 'text', label: 'Text', icon: 'text' },
+  { id: 'redact', label: 'Redact', icon: 'hide' },
+] as const;
+
+type InspectorTab = (typeof TABS)[number]['id'];
+
+interface EditorViewProps {
+  /** Shown instead of the stage while no capture is open. */
+  emptyState: ReactNode;
+}
+
+export function EditorView({ emptyState }: EditorViewProps) {
   useCustomPresetsLoader();
   useAutoRedaction();
   useAutoStyleSuggestion();
   useAutoTextExtraction();
+  // Remounts what keeps local state about one capture: a drag image, a text being edited.
+  const captureId = useEditorStore((s) => s.captureId);
   const hasScreenshot = useEditorStore((s) => s.screenshot !== null);
   const hasAnnotationOptions = useHasAnnotationOptions();
   const documentId = useCollabStore((s) => s.documentId);
   useCollabSession(documentId);
+  const [tab, setTab] = useState<InspectorTab>('scene');
+
+  if (!hasScreenshot) {
+    return emptyState;
+  }
+
+  // Hidden panels stay mounted: Balance and the background tabs keep state between visits.
+  const panel = (id: InspectorTab, children: ReactNode) => (
+    <div
+      hidden={tab !== id}
+      className="flex min-h-full flex-col gap-5 p-4"
+      data-testid={`inspector-${id}`}
+    >
+      <h2 className="text-base leading-6 font-bold text-foreground">
+        {TABS.find((item) => item.id === id)?.label}
+      </h2>
+      {children}
+    </div>
+  );
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
-      <div className="flex min-h-0 min-w-0 flex-col">
-        {hasScreenshot ? (
-          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3">
-            <AnnotationToolStrip />
-            <CollabMenu />
-          </div>
-        ) : null}
+    <div className="flex min-h-0 flex-1">
+      <AnnotationToolStrip />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1">
-          <Canvas />
+          <Canvas key={captureId} />
         </div>
+        <FormatStrip />
       </div>
 
       <aside
-        className="flex min-h-0 min-w-0 flex-col border-l border-border bg-surface"
+        className="relative flex min-h-0 w-70 shrink-0 flex-col border-l border-border bg-surface"
         aria-label="Editor tools"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {hasScreenshot ? (
-            <EditorToolsPanel>
-              <div className="px-4 py-3 empty:hidden">
-                <StyleSuggestionBar embedded />
-              </div>
-              {hasAnnotationOptions ? (
-                <EditorSection title="Annotation options" testId="annotation-toolbar-section">
-                  <AnnotationToolbar embedded />
-                </EditorSection>
-              ) : null}
-              <EditorSection title="Format" testId="preset-bar-section">
-                <PresetBar embedded />
-              </EditorSection>
-              <EditorSection title="Style" testId="style-bar-section">
-                <StyleBar embedded marginControls={<BalanceBar embedded />} />
-              </EditorSection>
-              <EditorSection title="Titles" testId="title-section">
-                <TitleBar />
-              </EditorSection>
-              <EditorSection title="Text" testId="text-section">
-                <div className="space-y-5">
-                  <TextExtractionBar embedded />
-                  <div className="border-t border-border pt-5">
-                    <RedactionBar embedded />
-                  </div>
+        {documentId ? <CommentsPanel /> : null}
+        <div hidden={documentId !== null} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {hasAnnotationOptions ? (
+              <section
+                aria-label="Annotation options"
+                className="border-b border-border p-4"
+                data-testid="annotation-toolbar-section"
+              >
+                <AnnotationToolbar />
+              </section>
+            ) : null}
+            {panel(
+              'scene',
+              <>
+                <StyleSuggestionBar />
+                <div className="flex flex-col gap-2">
+                  <PresetBar />
+                  <TemplatePicker />
                 </div>
-              </EditorSection>
-            </EditorToolsPanel>
-          ) : (
-            <p className="px-6 py-10 text-center text-sm text-muted">
-              Tools appear here once a capture is open.
-            </p>
-          )}
-        </div>
-
-        {hasScreenshot ? (
-          <div className="shrink-0 border-t border-border bg-surface">
-            <EditorSection title="Export" testId="export-bar-section" collapsible={false}>
-              <ExportBar embedded />
-            </EditorSection>
+                <BackgroundControls />
+                <div className="mt-auto">
+                  <PresetPicker label="Save scene as preset" side="top" />
+                </div>
+              </>
+            )}
+            {panel(
+              'capture',
+              <CaptureControls renderMargins={(children) => <BalanceBar>{children}</BalanceBar>} />
+            )}
+            {panel(
+              'text',
+              <>
+                <TitleBar />
+                <div className="border-t border-border pt-4">
+                  <TextExtractionBar />
+                </div>
+              </>
+            )}
+            {panel('redact', <RedactionBar />)}
           </div>
-        ) : null}
+          <div className="shrink-0 border-t border-border p-4">
+            <ExportBar key={captureId} />
+          </div>
+        </div>
       </aside>
+
+      {documentId ? null : (
+        <fieldset className="mx-0 flex w-17 min-w-0 shrink-0 flex-col gap-1 border-0 border-l border-solid border-border bg-surface p-2">
+          <legend className="sr-only">Inspector</legend>
+          {TABS.map(({ id, label, icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={tab === id}
+              className={clsx(
+                'sg-focus-ring flex h-13 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors',
+                tab === id
+                  ? 'bg-fill text-primary'
+                  : 'text-muted hover:bg-foreground/[0.05] hover:text-foreground'
+              )}
+              onClick={() => setTab(id)}
+            >
+              <Icon name={icon} className="size-5" />
+              {label}
+            </button>
+          ))}
+        </fieldset>
+      )}
     </div>
   );
 }

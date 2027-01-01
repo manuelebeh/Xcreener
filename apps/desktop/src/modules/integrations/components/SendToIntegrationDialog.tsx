@@ -195,7 +195,7 @@ export function SendToIntegrationDialog({
     >
       <div className="w-full max-w-md space-y-4 rounded-lg border border-border bg-surface p-4 shadow-lg">
         <header className="space-y-1">
-          <h2 className="text-sm font-semibold text-foreground">
+          <h2 className="text-sm font-bold text-foreground">
             Send to {integrationLabel(provider)}
           </h2>
           <p className="text-xs text-muted">Choose where to deliver this export.</p>

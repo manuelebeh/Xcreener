@@ -80,14 +80,32 @@ const SCENE_DEFAULTS = {
   alignment: DEFAULT_ALIGNMENT,
 };
 
+/** What draws a capture: the open one, or one waiting in a tab. */
+type SceneState = Pick<
+  EditorState,
+  | 'screenshot'
+  | 'background'
+  | 'padding'
+  | 'borderRadius'
+  | 'shadow'
+  | 'glassBorder'
+  | 'mockup'
+  | 'backgroundPattern'
+  | 'alignment'
+  | 'selectedPresetId'
+  | 'customPresets'
+  | 'transform'
+  | 'annotations'
+>;
+
 /** The scene fields every render input needs. */
-export function selectScene(state: EditorState) {
+export function selectScene(state: SceneState) {
   const { glassBorder, mockup, backgroundPattern, alignment } = state;
   return { glassBorder, mockup, backgroundPattern, alignment };
 }
 
 /** The current composition as a render input; null before a capture is open. */
-export function selectRenderInput(state: EditorState): RenderInput | null {
+export function selectRenderInput(state: SceneState): RenderInput | null {
   if (!state.screenshot) {
     return null;
   }
@@ -178,6 +196,125 @@ export interface CustomPresetStyle {
   shadow: ShadowConfig;
 }
 
+let lastCaptureId = 0;
+
+export function nextCaptureId(): number {
+  lastCaptureId += 1;
+  return lastCaptureId;
+}
+
+/** A capture as it opens, before any change. */
+export function captureDefaults(screenshot: ImageBitmap | null) {
+  return {
+    screenshot,
+    background: DEFAULT_BACKGROUND as BackgroundConfig,
+    borderRadius: DEFAULT_BORDER_RADIUS as number,
+    shadow: DEFAULT_SHADOW,
+    ...SCENE_DEFAULTS,
+    padding: screenshot ? autoPadding(screenshot) : 40,
+    paddingTouched: false,
+    selectedPresetId: null as string | null,
+    transform: DEFAULT_TRANSFORM,
+    viewZoom: null as number | null,
+    annotations: [] as Annotation[],
+    selectedAnnotationId: null as string | null,
+    history: emptyHistory(),
+  };
+}
+
+/** What belongs to the open capture, as opposed to the tools and presets shared by all. */
+export function takeCapture(state: EditorState) {
+  const keys = Object.keys(captureDefaults(null)) as (keyof ReturnType<typeof captureDefaults>)[];
+  const capture = Object.fromEntries(keys.map((key) => [key, state[key]]));
+  return {
+    ...(capture as ReturnType<typeof captureDefaults>),
+    captureId: state.captureId,
+  };
+}
+
+/** Ignores what only affects the view: zoom and selection. */
+export function hasChanges(capture: Omit<ReturnType<typeof takeCapture>, 'captureId'>): boolean {
+  const initial = captureDefaults(capture.screenshot);
+  const styleKeys = [
+    'background',
+    'borderRadius',
+    'shadow',
+    'glassBorder',
+    'mockup',
+    'backgroundPattern',
+    'alignment',
+    'padding',
+    'selectedPresetId',
+    'transform',
+  ] as const;
+  return (
+    capture.annotations.length > 0 ||
+    capture.history.past.length > 0 ||
+    styleKeys.some((key) => capture[key] !== initial[key])
+  );
+}
+
+let openCapture: ((screenshot: ImageBitmap) => void) | null = null;
+
+/** Takes over `setScreenshot` for new captures, so they open beside the current one. */
+export function setCaptureOpener(opener: (screenshot: ImageBitmap) => void): void {
+  openCapture = opener;
+}
+
+/** What choosing a canvas size changes. */
+function presetChanges(state: EditorState, presetId: string | null) {
+  if (!state.screenshot) {
+    return { selectedPresetId: presetId === FREE_PRESET_ID ? null : presetId };
+  }
+
+  const resolvedId = presetId === FREE_PRESET_ID ? null : presetId;
+  const frame = resolveFrame(resolvedId, state.customPresets);
+  const padding = resolvePresetPadding(
+    frame,
+    state.screenshot,
+    state.paddingTouched,
+    state.padding
+  );
+
+  let borderRadius = DEFAULT_BORDER_RADIUS;
+  let shadow = DEFAULT_SHADOW;
+
+  if (resolvedId) {
+    const styleDefaults = getPresetStyleDefaults(resolvedId);
+    if (styleDefaults) {
+      borderRadius = styleDefaults.borderRadius;
+      shadow = styleDefaults.shadow;
+    }
+  }
+
+  const transform = computeInitialTransform(
+    state.screenshot,
+    resolvedId,
+    state.customPresets,
+    padding
+  );
+
+  return { selectedPresetId: resolvedId, transform, padding, borderRadius, shadow };
+}
+
+/** The composition as it would be after `setPreset`, for previews. */
+export function selectPresetPreview(
+  state: EditorState,
+  presetId: string | null
+): RenderInput | null {
+  const after = { ...state, ...presetChanges(state, presetId) };
+  const from = selectRenderInput(state);
+  const to = selectRenderInput(after);
+  if (!from || !to) {
+    return null;
+  }
+  const newCanvas = after.selectedPresetId !== state.selectedPresetId;
+  return {
+    ...to,
+    annotations: followScene(to.annotations, computeLayout(from), computeLayout(to), newCanvas),
+  };
+}
+
 export const useEditorStore = create<EditorState>((set, get) => ({
   padding: 40,
   paddingTouched: false,
@@ -200,48 +337,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setPadding: (padding) => set({ padding, paddingTouched: true }),
 
   setScreenshot: (screenshot) => {
+    if (screenshot && openCapture) {
+      openCapture(screenshot);
+      return;
+    }
     const previous = get();
     if (previous.screenshot && previous.screenshot !== screenshot) {
       previous.screenshot.close();
     }
     closeBackgroundImage(previous.background);
-
-    if (!screenshot) {
-      set({
-        screenshot: null,
-        captureId: previous.captureId + 1,
-        background: DEFAULT_BACKGROUND,
-        borderRadius: DEFAULT_BORDER_RADIUS,
-        shadow: DEFAULT_SHADOW,
-        ...SCENE_DEFAULTS,
-        paddingTouched: false,
-        selectedPresetId: null,
-        transform: DEFAULT_TRANSFORM,
-        viewZoom: null,
-        annotations: [],
-        selectedAnnotationId: null,
-        history: emptyHistory(),
-      });
-      return;
-    }
-
-    const padding = autoPadding(screenshot);
-    set({
-      screenshot,
-      captureId: previous.captureId + 1,
-      background: DEFAULT_BACKGROUND,
-      borderRadius: DEFAULT_BORDER_RADIUS,
-      shadow: DEFAULT_SHADOW,
-      ...SCENE_DEFAULTS,
-      padding,
-      paddingTouched: false,
-      selectedPresetId: null,
-      transform: DEFAULT_TRANSFORM,
-      viewZoom: null,
-      annotations: [],
-      selectedAnnotationId: null,
-      history: emptyHistory(),
-    });
+    set({ ...captureDefaults(screenshot), captureId: nextCaptureId() });
   },
 
   replaceScreenshot: (screenshot) => {
@@ -381,48 +486,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  setPreset: (presetId) => {
-    const state = get();
-    if (!state.screenshot) {
-      set({ selectedPresetId: presetId === FREE_PRESET_ID ? null : presetId });
-      return;
-    }
-
-    const resolvedId = presetId === FREE_PRESET_ID ? null : presetId;
-    const frame = resolveFrame(resolvedId, state.customPresets);
-    const padding = resolvePresetPadding(
-      frame,
-      state.screenshot,
-      state.paddingTouched,
-      state.padding
-    );
-
-    let borderRadius = DEFAULT_BORDER_RADIUS;
-    let shadow = DEFAULT_SHADOW;
-
-    if (resolvedId) {
-      const styleDefaults = getPresetStyleDefaults(resolvedId);
-      if (styleDefaults) {
-        borderRadius = styleDefaults.borderRadius;
-        shadow = styleDefaults.shadow;
-      }
-    }
-
-    const transform = computeInitialTransform(
-      state.screenshot,
-      resolvedId,
-      state.customPresets,
-      padding
-    );
-
-    set({
-      selectedPresetId: resolvedId,
-      transform,
-      padding,
-      borderRadius,
-      shadow,
-    });
-  },
+  setPreset: (presetId) => set(presetChanges(get(), presetId)),
 
   setTransform: (transform) =>
     set((state) => ({
@@ -576,6 +640,42 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 }));
 
+/** Annotations and undo steps moved with the capture, or null when nothing has to follow. */
+function followPlacement(
+  prev: SceneState,
+  state: SceneState & Pick<EditorState, 'history'>
+): Pick<EditorState, 'annotations' | 'history'> | null {
+  const newCanvas = state.selectedPresetId !== prev.selectedPresetId;
+  const follows = (annotation: Annotation) =>
+    annotation.type === 'blur' || (newCanvas && annotation.type === 'text');
+  const lists = [state.annotations, ...state.history.past, ...state.history.future];
+  if (!lists.some((list) => list.some(follows))) {
+    return null;
+  }
+  const before = selectRenderInput(prev);
+  const after = selectRenderInput(state);
+  if (!before || !after) {
+    return null;
+  }
+  const from = computeLayout(before);
+  const to = computeLayout(after);
+  const move = (list: Annotation[]) => followScene(list, from, to, newCanvas);
+  return {
+    annotations: move(state.annotations),
+    history: { past: state.history.past.map(move), future: state.history.future.map(move) },
+  };
+}
+
+/** Takes a capture that is not open off a saved preset that no longer exists, masks included. */
+export function leavePreset<T extends ReturnType<typeof takeCapture>>(
+  capture: T,
+  customPresets: FramePreset[]
+): T {
+  const before = { ...capture, customPresets };
+  const after = { ...before, selectedPresetId: null };
+  return { ...capture, selectedPresetId: null, ...followPlacement(before, after) };
+}
+
 /** What can move the capture or resize the canvas. */
 const PLACEMENT_KEYS = [
   'padding',
@@ -595,23 +695,8 @@ useEditorStore.subscribe((state, prev) => {
   if (PLACEMENT_KEYS.every((key) => state[key] === prev[key])) {
     return;
   }
-  const newCanvas = state.selectedPresetId !== prev.selectedPresetId;
-  const follows = (annotation: Annotation) =>
-    annotation.type === 'blur' || (newCanvas && annotation.type === 'text');
-  const lists = [state.annotations, ...state.history.past, ...state.history.future];
-  if (!lists.some((list) => list.some(follows))) {
-    return;
+  const moved = followPlacement(prev, state);
+  if (moved) {
+    useEditorStore.setState(moved);
   }
-  const before = selectRenderInput(prev);
-  const after = selectRenderInput(state);
-  if (!before || !after) {
-    return;
-  }
-  const from = computeLayout(before);
-  const to = computeLayout(after);
-  const move = (list: Annotation[]) => followScene(list, from, to, newCanvas);
-  useEditorStore.setState({
-    annotations: move(state.annotations),
-    history: { past: state.history.past.map(move), future: state.history.future.map(move) },
-  });
 });

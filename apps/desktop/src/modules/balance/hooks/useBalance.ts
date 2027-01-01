@@ -17,6 +17,8 @@ import {
 
 /** Drops results of a toggle that a newer toggle superseded. */
 let latestApply = 0;
+/** Coming back to a capture prepares it again: only the last run may write. */
+let latestPrepare = 0;
 
 function placeOnCanvas(bitmap: ImageBitmap, origin: PlacedBitmap['origin']): PlacedBitmap {
   const editor = useEditorStore.getState();
@@ -43,9 +45,10 @@ export function useBalance() {
    */
   const prepare = useCallback(async (screenshot: ImageBitmap) => {
     const store = useBalanceStore;
+    const run = ++latestPrepare;
     store.getState().reset(screenshot);
     store.setState({ status: 'analyzing' });
-    const isStale = () => store.getState().output !== screenshot;
+    const isStale = () => run !== latestPrepare || store.getState().output !== screenshot;
 
     let source: ImageBitmap | null = null;
     try {
@@ -103,7 +106,8 @@ export function useBalance() {
 
       const { output, origin } = store.getState();
       const editor = useEditorStore.getState();
-      if (applyId !== latestApply || !output || editor.screenshot !== output) {
+      const switched = store.getState().source !== source;
+      if (switched || applyId !== latestApply || !output || editor.screenshot !== output) {
         bitmap.close();
         return;
       }
@@ -117,7 +121,7 @@ export function useBalance() {
       );
 
       // Record the output first so BalanceBar does not mistake the swap for a new capture.
-      store.setState({ output: bitmap, origin: nextOrigin });
+      store.setState({ output: bitmap, origin: nextOrigin, applied: { balance, inset } });
       editor.replaceScreenshot(bitmap);
       if (shift.x !== 0 || shift.y !== 0) {
         editor.setAnnotations(

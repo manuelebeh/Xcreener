@@ -7,6 +7,12 @@ export interface Detection extends SensitiveRegion {
   id: string;
 }
 
+/** Ties a detection to a blur annotation made for it. The annotation may be gone since. */
+export interface Mask {
+  annotationId: string;
+  detectionId: string;
+}
+
 export const DETECTION_KIND_COLORS: Record<DetectionKind, string> = {
   email: 'rgba(59, 130, 246, 0.35)',
   phone: 'rgba(16, 185, 129, 0.35)',

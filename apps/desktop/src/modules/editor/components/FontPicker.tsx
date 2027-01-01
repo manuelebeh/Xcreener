@@ -48,7 +48,7 @@ function FontList({ value, onPick }: { value: string; onPick: (fontFamily: strin
         placeholder={families ? `Search ${families.length} fonts` : 'Loading fonts…'}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="sg-focus-ring h-8 w-full rounded-md border border-border bg-transparent px-2.5 text-xs"
+        className="sg-focus-ring h-8 w-full rounded-md border border-border bg-transparent px-3 text-xs"
       />
       <div className="grid grid-cols-2 gap-1">
         {options.map((option) => (
@@ -56,7 +56,7 @@ function FontList({ value, onPick }: { value: string; onPick: (fontFamily: strin
             key={option.value}
             type="button"
             aria-pressed={option.value === value}
-            className={`sg-focus-ring truncate rounded-md px-2.5 py-1.5 text-left text-base ${
+            className={`sg-focus-ring truncate rounded-md px-3 py-2 text-left text-base ${
               option.value === value
                 ? 'bg-primary/10 text-primary'
                 : 'text-foreground hover:bg-foreground/[0.06]'

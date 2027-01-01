@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Annotation } from './annotations/types';
 import { autoFramePadding, autoPadding, computeLayout } from './engine/computeLayout';
 import { FREE_PRESET_ID, getPresetStyleDefaults } from './engine/presets';
 import { TEMPLATES } from './engine/templates';
-import { DEFAULT_BORDER_RADIUS, DEFAULT_SHADOW, selectRenderInput, useEditorStore } from './store';
+import {
+  DEFAULT_BORDER_RADIUS,
+  DEFAULT_SHADOW,
+  selectPresetPreview,
+  selectRenderInput,
+  useEditorStore,
+} from './store';
 import { DEFAULT_TRANSFORM } from './types';
 
 function createMockScreenshot(width: number, height: number): ImageBitmap {
@@ -191,5 +198,33 @@ describe('useEditorStore', () => {
     useEditorStore.getState().setPreset(FREE_PRESET_ID);
 
     expect(useEditorStore.getState().selectedPresetId).toBeNull();
+  });
+});
+
+describe('selectPresetPreview', () => {
+  const blur: Annotation = {
+    type: 'blur',
+    id: 'mask',
+    x: 50,
+    y: 50,
+    width: 40,
+    height: 20,
+    mode: 'gaussian',
+    intensity: 12,
+  };
+
+  it('shows what applying the format will give, masks included', () => {
+    useEditorStore.getState().setScreenshot(createMockScreenshot(800, 600));
+    useEditorStore.setState({ annotations: [blur] });
+    for (const presetId of ['twitter', 'instagram-story', 'ratio-4-3', null]) {
+      const preview = selectPresetPreview(useEditorStore.getState(), presetId);
+      useEditorStore.getState().setPreset(presetId);
+      expect(preview).toEqual(selectRenderInput(useEditorStore.getState()));
+    }
+  });
+
+  it('has nothing to show before a capture is open', () => {
+    useEditorStore.setState({ screenshot: null });
+    expect(selectPresetPreview(useEditorStore.getState(), 'twitter')).toBeNull();
   });
 });

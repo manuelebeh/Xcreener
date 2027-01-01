@@ -16,17 +16,19 @@ export function useApplySuggestedStyle() {
       return;
     }
 
-    await applySuggestedStyle(suggestion);
-    useStyleSuggestionStore.getState().dismiss();
+    if (await applySuggestedStyle(suggestion)) {
+      useStyleSuggestionStore.getState().dismiss();
+    }
   }, []);
 }
 
 export function useStyleSuggestionScan() {
   const scan = useCallback(async () => {
-    const screenshot = useEditorStore.getState().screenshot;
+    const { screenshot, captureId } = useEditorStore.getState();
     if (!screenshot) {
       return;
     }
+    const isStale = () => useEditorStore.getState().captureId !== captureId;
 
     const { setClassifying, setReady, setError } = useStyleSuggestionStore.getState();
     setClassifying();
@@ -34,6 +36,9 @@ export function useStyleSuggestionScan() {
     try {
       const bytes = await screenshotToPngBytes(screenshot);
       const result = await classifyContent(bytes);
+      if (isStale()) {
+        return;
+      }
 
       if (result.confidence < MIN_CLASSIFICATION_CONFIDENCE) {
         setError('Confidence too low for a style suggestion');
@@ -43,6 +48,9 @@ export function useStyleSuggestionScan() {
       const suggestion = mapContentClassToStyle(result.class);
       setReady(result.class, suggestion, result.confidence);
     } catch (error) {
+      if (isStale()) {
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       setError(message);
     }
