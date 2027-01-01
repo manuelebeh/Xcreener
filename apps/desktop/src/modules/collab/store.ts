@@ -8,6 +8,8 @@ import { create } from 'zustand';
 
 interface CollabState {
   documentId: string | null;
+  /** The open capture is being uploaded to start a session. */
+  starting: boolean;
   document: CollabDocumentResponse | null;
   connected: boolean;
   reconnecting: boolean;
@@ -42,6 +44,7 @@ interface CollabState {
 
 export const useCollabStore = create<CollabState>((set) => ({
   documentId: null,
+  starting: false,
   document: null,
   connected: false,
   reconnecting: false,
@@ -107,7 +110,3 @@ export const useCollabStore = create<CollabState>((set) => ({
       statusMessage: null,
     }),
 }));
-
-export function unreadNotificationCount(): number {
-  return useCollabStore.getState().notifications.filter((item) => !item.readAt).length;
-}

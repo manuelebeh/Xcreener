@@ -47,7 +47,7 @@ export function RemoteCursorsOverlay({
                 />
               </svg>
               <span
-                className="ml-3 -mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-medium text-white"
+                className="ml-3 -mt-1 inline-block rounded-sm px-2 py-0.5 text-xs font-medium text-white"
                 style={{ backgroundColor: color }}
               >
                 {participant.displayName ?? participant.email ?? 'Teammate'}
