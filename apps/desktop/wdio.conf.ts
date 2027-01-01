@@ -38,6 +38,14 @@ function resolveTauriOptions() {
   return options;
 }
 
+/** Runs in the page. */
+function currentWindowLabel() {
+  const { __TAURI_INTERNALS__: internals } = window as Window & {
+    __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label: string } } };
+  };
+  return internals?.metadata?.currentWindow?.label ?? null;
+}
+
 export const config = {
   runner: 'local',
   hostname: '127.0.0.1',
@@ -63,13 +71,20 @@ export const config = {
   waitforTimeout: 15_000,
   connectionRetryTimeout: 180_000,
   connectionRetryCount: 3,
-  // On Windows the driver can attach before the webview has loaded the app page.
+  // The driver attaches to any webview, sometimes before its page loads. Specs need the main window.
   before: async () => {
-    await browser.waitUntil(() => browser.execute(() => '__TAURI_INTERNALS__' in window), {
-      timeout: 30_000,
-      interval: 100,
-      timeoutMsg: 'the app page never loaded',
-    });
+    await browser.waitUntil(
+      async () => {
+        for (const handle of await browser.getWindowHandles()) {
+          await browser.switchToWindow(handle);
+          if ((await browser.execute(currentWindowLabel)) === 'main') {
+            return true;
+          }
+        }
+        return false;
+      },
+      { timeout: 30_000, interval: 100, timeoutMsg: 'the main window never loaded' }
+    );
   },
 };
 
