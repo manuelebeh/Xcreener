@@ -62,5 +62,6 @@ Spec `e2e-native/specs/capture-beautify-export.spec.ts` : inject PNG → editor 
 
 ## CI
 
-- **ubuntu-22.04 + windows-latest**: full WebDriver suite
+- **ubuntu-24.04**: full WebDriver suite on pull requests and `main`
+- **windows-latest**: full WebDriver suite, nightly or started by hand
 - **macos-latest**: debug build + `cargo test` (shortcuts parsing)
