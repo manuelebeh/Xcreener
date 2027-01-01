@@ -15,6 +15,7 @@ export function useHistoryLoader() {
   const activeTag = useHistoryStore((s) => s.activeTag);
   const activeCollectionId = useHistoryStore((s) => s.activeCollectionId);
   const sourceFilter = useHistoryStore((s) => s.sourceFilter);
+  const membershipRevision = useHistoryStore((s) => s.membershipRevision);
   const isAuthenticated = useCloudAuthStore((s) => s.isAuthenticated);
 
   const setCaptures = useHistoryStore((s) => s.setCaptures);
@@ -29,6 +30,7 @@ export function useHistoryLoader() {
       .catch(() => setCollections([]));
   }, [setCollections]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: membershipRevision says when to reload.
   useEffect(() => {
     let cancelled = false;
 
@@ -76,6 +78,7 @@ export function useHistoryLoader() {
     activeCollectionId,
     activeTag,
     isAuthenticated,
+    membershipRevision,
     searchQuery,
     setCaptures,
     setCloudItems,

@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { EditorView } from '@/modules/editor';
 import { HistoryView } from '@/modules/history';
 import { SettingsPanel } from '@/modules/settings';
+import { TemplatesView } from '@/modules/templates';
+import { EditorEmptyState } from './components/EditorEmptyState';
 
 export function AppRoutes() {
   return (
@@ -10,14 +12,14 @@ export function AppRoutes() {
         path="/"
         element={
           <main className="flex min-h-0 w-full flex-1 flex-col">
-            <EditorView />
+            <EditorView emptyState={<EditorEmptyState />} />
           </main>
         }
       />
       <Route
-        path="/settings"
+        path="/settings/:page?"
         element={
-          <main className="box-border min-h-0 w-full flex-1 overflow-y-auto p-6">
+          <main className="flex min-h-0 w-full flex-1">
             <SettingsPanel />
           </main>
         }
@@ -25,8 +27,16 @@ export function AppRoutes() {
       <Route
         path="/history"
         element={
-          <main className="box-border min-h-0 w-full flex-1 overflow-y-auto p-6">
+          <main className="flex min-h-0 w-full flex-1">
             <HistoryView />
+          </main>
+        }
+      />
+      <Route
+        path="/templates"
+        element={
+          <main className="box-border min-h-0 w-full flex-1 overflow-y-auto px-6 py-5">
+            <TemplatesView />
           </main>
         }
       />
