@@ -47,6 +47,7 @@ describe('Xcreener capture → beautify → export', () => {
     const exportFrame = await $('[data-testid="canvas-export-frame"]');
     await exportFrame.waitForDisplayed({ timeout: 15_000 });
 
+    await (await $('[data-testid="format-picker"]')).click();
     const presetBar = await $('[data-testid="preset-bar"]');
     await presetBar.waitForDisplayed();
     // wdio 10 makes $() strict: several presets are unpressed, so pick the first one explicitly.

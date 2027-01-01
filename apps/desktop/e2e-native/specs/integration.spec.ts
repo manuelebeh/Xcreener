@@ -13,7 +13,8 @@ describe('Xcreener native integration', () => {
 
     const heading = await $('h1');
     await heading.waitForDisplayed();
-    await expect(heading).toHaveText('Settings');
+    await expect(heading).toHaveText('General');
+    await (await $('a[href="/settings/capture"]')).click();
     await expect(await $('label[for="capture-shortcut"]')).toBeDisplayed();
   });
 
