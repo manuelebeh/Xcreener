@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { Switch } from './Switch';
 
 interface SettingsGroupProps {
-  title: string;
+  /** Leave out when the page heading already says it. */
+  title?: string;
   description?: string;
   /** Small control aligned right of the title (e.g. Refresh). */
   action?: ReactNode;
@@ -10,14 +12,16 @@ interface SettingsGroupProps {
 
 export function SettingsGroup({ title, description, action, children }: SettingsGroupProps) {
   return (
-    <section className="space-y-2">
-      <div className="flex items-end justify-between gap-4 px-1">
-        <div className="min-w-0">
-          <h2 className="text-xs font-semibold text-muted">{title}</h2>
-          {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}
+    <section className="space-y-3">
+      {title || description || action ? (
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            {title ? <h2 className="text-sm font-bold text-foreground">{title}</h2> : null}
+            {description ? <p className="text-[13px] text-muted">{description}</p> : null}
+          </div>
+          {action}
         </div>
-        {action}
-      </div>
+      ) : null}
       <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
         {children}
       </div>
@@ -38,12 +42,12 @@ interface SettingsRowProps {
 export function SettingsRow({ label, hint, htmlFor, children, footer }: SettingsRowProps) {
   return (
     <div className="px-4 py-3">
-      <div className="flex items-center justify-between gap-6">
+      <div className="flex items-center justify-between gap-5">
         <div className="min-w-0">
-          <label htmlFor={htmlFor} className="block text-sm text-foreground">
+          <label htmlFor={htmlFor} className="block text-sm font-medium text-foreground">
             {label}
           </label>
-          {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+          {hint ? <p className="mt-0.5 text-[13px] text-muted">{hint}</p> : null}
         </div>
         {children ? <div className="flex shrink-0 items-center gap-2">{children}</div> : null}
       </div>
@@ -72,26 +76,24 @@ export function SettingsToggle({
   testId,
 }: SettingsToggleProps) {
   return (
-    <div className="flex items-center justify-between gap-6 px-4 py-3">
+    <div className="flex items-center justify-between gap-5 px-4 py-3">
       <div className="min-w-0">
-        <p id={`${id}-label`} className="text-sm text-foreground">
+        <p id={`${id}-label`} className="text-sm font-medium text-foreground">
           {label}
         </p>
         {hint ? (
-          <p id={`${id}-hint`} className="mt-0.5 text-xs text-muted">
+          <p id={`${id}-hint`} className="mt-0.5 text-[13px] text-muted">
             {hint}
           </p>
         ) : null}
       </div>
-      <input
+      <Switch
         id={id}
-        type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
         aria-labelledby={`${id}-label`}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="sg-focus-ring size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
         data-testid={testId}
       />
     </div>

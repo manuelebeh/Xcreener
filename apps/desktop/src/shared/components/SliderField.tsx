@@ -23,13 +23,13 @@ export function SliderField({
   onChange,
 }: SliderFieldProps) {
   return (
-    <fieldset className="mx-0 min-w-0 space-y-1.5 border-0 p-0">
+    <fieldset className="mx-0 min-w-0 space-y-2 border-0 p-0">
       <legend className="sr-only">{label}</legend>
       <div className="flex items-baseline justify-between gap-2">
-        <span aria-hidden="true" className="text-xs text-foreground">
+        <span aria-hidden="true" className="text-[13px] text-foreground">
           {label}
         </span>
-        <span className="text-xs text-muted tabular-nums">{readout}</span>
+        <span className="text-[13px] text-muted tabular-nums">{readout}</span>
       </div>
       <Slider
         value={[value]}

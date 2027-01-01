@@ -29,6 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       type={type}
       disabled={disabled}
+      data-variant={variant}
       className={clsx(
         'inline-flex items-center justify-center font-medium whitespace-nowrap transition-opacity',
         focusRingClasses,

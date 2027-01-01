@@ -25,13 +25,12 @@ textarea,
   user-select: text;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--sg-color-primary);
+/* In a layer, so color utilities on links win. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .sg-focus-ring {
@@ -45,6 +44,10 @@ a:hover {
 
 /* Capture overlay HUD - semantic tokens, not raw neutral scale */
 .capture-hud {
+  --color-primary: var(--app-hud-primary);
+  --color-primary-foreground: var(--app-hud-primary-foreground);
+  --sg-color-focus-ring: var(--app-hud-primary);
+  --font-weight-medium: 500;
   background: color-mix(in oklch, var(--sg-color-neutral-950) 92%, transparent);
   color: var(--sg-color-neutral-50);
   border-color: color-mix(in oklch, var(--sg-color-neutral-50) 18%, transparent);

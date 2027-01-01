@@ -3,32 +3,52 @@
  * Both the Tailwind (--color-*) and the semantic (--sg-color-*) variables are set. */
 
 :root {
-  --app-background: oklch(0.965 0.002 260);
-  --app-surface: oklch(0.99 0.001 260);
-  --app-stage: oklch(0.9 0.004 260);
-  --app-foreground: oklch(0.22 0.01 260);
-  --app-muted: oklch(0.5 0.01 260);
-  --app-border: oklch(0.88 0.004 260);
-  --app-primary: oklch(0.55 0.19 258);
-  --app-primary-foreground: oklch(0.99 0.002 260);
-  --app-destructive: oklch(0.55 0.2 25);
+  --app-background: #f3f4f6;
+  --app-surface: #fcfcfd;
+  --app-stage: #dfe2e8;
+  --app-foreground: #16181d;
+  --app-muted: #575d6a;
+  --app-border: #d8dbe2;
+  --app-primary: #1f5be0;
+  --app-primary-foreground: #ffffff;
+  --app-destructive: #b92c2c;
   --app-success: oklch(0.5 0.13 150);
+  --app-fill: #e8eaef;
+  --app-fill-hover: #dde0e7;
+  --app-switch-off: #8b92a0;
+  --app-soft: #e4ecfd;
+  /* Amber marks what leaves the computer: share links, live sessions, comments. */
+  --app-out: #f0a12b;
+  --app-out-foreground: #2a1800;
+  --app-out-soft: #fdf0d8;
+  --app-out-ink: #7d4600;
+  /* The capture toolbar keeps its own blue, whatever the app accent is. */
+  --app-hud-primary: oklch(0.55 0.19 258);
+  --app-hud-primary-foreground: oklch(0.99 0.002 260);
   --app-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
     sans-serif;
   --app-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Segoe UI Mono', monospace;
 }
 
 [data-theme='dark'] {
-  --app-background: oklch(0.22 0.005 260);
-  --app-surface: oklch(0.26 0.006 260);
-  --app-stage: oklch(0.17 0.004 260);
-  --app-foreground: oklch(0.95 0.003 260);
-  --app-muted: oklch(0.72 0.008 260);
-  --app-border: oklch(0.34 0.006 260);
-  --app-primary: oklch(0.68 0.16 255);
-  --app-primary-foreground: oklch(0.16 0.01 260);
-  --app-destructive: oklch(0.68 0.19 25);
+  --app-background: #1c1e23;
+  --app-surface: #25282e;
+  --app-stage: #121317;
+  --app-foreground: #f0f1f4;
+  --app-muted: #a6acb9;
+  --app-border: #383c45;
+  --app-primary: #86a9ff;
+  --app-primary-foreground: #0d1424;
+  --app-destructive: #ff8f8a;
   --app-success: oklch(0.7 0.13 150);
+  --app-fill: #31353d;
+  --app-fill-hover: #3c414b;
+  --app-switch-off: #737a88;
+  --app-soft: #273450;
+  --app-out-soft: #3a2c15;
+  --app-out-ink: #f6bd66;
+  --app-hud-primary: oklch(0.68 0.16 255);
+  --app-hud-primary-foreground: oklch(0.16 0.01 260);
 }
 
 :root,
@@ -62,8 +82,6 @@
   --sg-font-family-display: var(--app-font-sans);
   --sg-font-family-mono: var(--app-font-mono);
 
-  --radius-md: 0.375rem;
-  --radius-lg: 0.625rem;
 
   /* Cool neutral scale (the capture HUD reads 50 and 950). */
   --sg-color-neutral-0: oklch(0.99 0.001 260);
@@ -78,6 +96,93 @@
   --sg-color-neutral-800: oklch(0.27 0.008 260);
   --sg-color-neutral-900: oklch(0.21 0.007 260);
   --sg-color-neutral-950: oklch(0.15 0.006 260);
+}
+
+@theme inline {
+  --color-stage: var(--app-stage);
+  --color-fill: var(--app-fill);
+  --color-soft: var(--app-soft);
+  --color-out: var(--app-out);
+  --color-out-foreground: var(--app-out-foreground);
+  --color-out-soft: var(--app-out-soft);
+  --color-out-ink: var(--app-out-ink);
+}
+
+/* Main window only: the capture overlay keeps its own weights and radii. */
+:root {
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+}
+
+.main-window {
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --font-weight-medium: 600;
+}
+
+.main-window body {
+  font-size: 0.8125rem;
+}
+
+/* Controls are filled, without a border: a border marks a card or a panel. */
+.main-window :is([data-variant='secondary'], select),
+.main-window input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], [type='file']),
+.main-window textarea {
+  border-color: transparent;
+  background-color: var(--app-fill);
+}
+
+.main-window :is([data-variant='secondary'], select):hover:not(:disabled) {
+  background-color: var(--app-fill-hover);
+  opacity: 1;
+}
+
+/* On a tinted notice the fill would disappear. */
+.main-window .bg-soft [data-variant='secondary'] {
+  background-color: var(--app-surface);
+}
+
+.main-window :is(input, select, textarea)[aria-invalid='true'][aria-invalid] {
+  border-color: var(--app-destructive);
+}
+
+.app-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--app-switch-off);
+  transition: background-color 120ms;
+}
+
+.app-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: translate 120ms;
+}
+
+.app-switch:checked {
+  background: var(--app-primary);
+}
+
+.app-switch:checked::before {
+  translate: 0.75rem 0;
+}
+
+.app-switch:disabled {
+  opacity: 0.5;
 }
 
 .app-stage {

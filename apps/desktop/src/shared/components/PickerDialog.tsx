@@ -30,10 +30,10 @@ export function PickerDialog({ label, value, testId, children }: PickerDialogPro
         type="button"
         aria-haspopup="dialog"
         data-testid={testId}
-        className="sg-focus-ring flex h-8 w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs text-foreground hover:bg-foreground/[0.05]"
+        className="sg-focus-ring flex h-10 w-full items-center gap-2 rounded-md bg-fill px-3 text-[13px] text-foreground transition-colors hover:bg-foreground/[0.12]"
         onClick={() => setOpen(true)}
       >
-        <span className="font-medium">{label}</span>
+        <span className="font-bold">{label}</span>
         <span className="ml-auto truncate text-muted">{value}</span>
         <span aria-hidden="true" className="text-muted">
           ›
@@ -45,7 +45,7 @@ export function PickerDialog({ label, value, testId, children }: PickerDialogPro
         <dialog
           ref={dialogRef}
           aria-label={label}
-          className="m-auto mr-[22rem] max-h-[80vh] w-[min(34rem,calc(100vw-24rem))] flex-col rounded-[10px] border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/10 open:flex"
+          className="m-auto mr-[22rem] max-h-[80vh] w-[min(34rem,calc(100vw-24rem))] flex-col rounded-lg border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/10 open:flex"
           onClose={close}
           onClick={(event) => {
             // A click on the dialog element itself is a click on the backdrop.
@@ -54,8 +54,8 @@ export function PickerDialog({ label, value, testId, children }: PickerDialogPro
             }
           }}
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-            <h2 className="text-sm font-semibold">{label}</h2>
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2">
+            <h2 className="text-sm font-bold">{label}</h2>
             <button
               type="button"
               aria-label="Close"
