@@ -97,21 +97,21 @@ fn gdi_capture_area(x: i32, y: i32, width: i32, height: i32) -> Result<RgbaImage
 
     unsafe {
         let hwnd = GetDesktopWindow();
-        let hdc_screen = GetDC(hwnd);
+        let hdc_screen = GetDC(Some(hwnd));
         if hdc_screen.is_invalid() {
             return Err(CaptureError::Backend("GetDC failed".into()));
         }
 
-        let hdc_mem = CreateCompatibleDC(hdc_screen);
+        let hdc_mem = CreateCompatibleDC(Some(hdc_screen));
         if hdc_mem.is_invalid() {
-            let _ = ReleaseDC(hwnd, hdc_screen);
+            let _ = ReleaseDC(Some(hwnd), hdc_screen);
             return Err(CaptureError::Backend("CreateCompatibleDC failed".into()));
         }
 
         let h_bitmap = CreateCompatibleBitmap(hdc_screen, width, height);
         if h_bitmap.is_invalid() {
             let _ = DeleteDC(hdc_mem);
-            let _ = ReleaseDC(hwnd, hdc_screen);
+            let _ = ReleaseDC(Some(hwnd), hdc_screen);
             return Err(CaptureError::Backend(
                 "CreateCompatibleBitmap failed".into(),
             ));
@@ -119,13 +119,23 @@ fn gdi_capture_area(x: i32, y: i32, width: i32, height: i32) -> Result<RgbaImage
 
         let previous_object = SelectObject(hdc_mem, HGDIOBJ::from(h_bitmap));
 
-        let blit_result = BitBlt(hdc_mem, 0, 0, width, height, hdc_screen, x, y, SRCCOPY);
+        let blit_result = BitBlt(
+            hdc_mem,
+            0,
+            0,
+            width,
+            height,
+            Some(hdc_screen),
+            x,
+            y,
+            SRCCOPY,
+        );
 
         if let Err(error) = blit_result {
             let _ = SelectObject(hdc_mem, previous_object);
             let _ = DeleteObject(HGDIOBJ::from(h_bitmap));
             let _ = DeleteDC(hdc_mem);
-            let _ = ReleaseDC(hwnd, hdc_screen);
+            let _ = ReleaseDC(Some(hwnd), hdc_screen);
             return Err(map_win_err(error));
         }
 
@@ -157,7 +167,7 @@ fn gdi_capture_area(x: i32, y: i32, width: i32, height: i32) -> Result<RgbaImage
         let _ = SelectObject(hdc_mem, previous_object);
         let _ = DeleteObject(HGDIOBJ::from(h_bitmap));
         let _ = DeleteDC(hdc_mem);
-        let _ = ReleaseDC(hwnd, hdc_screen);
+        let _ = ReleaseDC(Some(hwnd), hdc_screen);
 
         if !get_bits_ok {
             return Err(CaptureError::Backend("GetDIBits failed".into()));

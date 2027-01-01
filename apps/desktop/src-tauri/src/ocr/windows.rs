@@ -28,7 +28,7 @@ impl OcrEngine for WindowsOcrEngine {
         let result = engine
             .RecognizeAsync(&bitmap)
             .map_err(|error| error.to_string())?
-            .get()
+            .join()
             .map_err(|error| error.to_string())?;
 
         let mut lines = Vec::new();
@@ -92,7 +92,7 @@ fn rgba_to_buffer(rgba: &ImageBuffer<Rgba<u8>, Vec<u8>>) -> Result<IBuffer, Stri
     writer
         .StoreAsync()
         .map_err(|error| error.to_string())?
-        .get()
+        .join()
         .map_err(|error| error.to_string())?;
     writer.DetachBuffer().map_err(|error| error.to_string())
 }
