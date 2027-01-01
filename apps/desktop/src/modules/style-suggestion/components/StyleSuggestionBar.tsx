@@ -40,8 +40,9 @@ export function StyleSuggestionBar() {
   }
 
   return (
+    // One height for every state: the result must not push the rows below under the pointer.
     <div
-      className="space-y-2 rounded-md bg-soft p-3 text-[13px] text-foreground"
+      className="min-h-26 space-y-2 rounded-md bg-soft p-3 text-[13px] text-foreground"
       data-testid="style-suggestion-bar"
     >
       <div className="flex items-start justify-between gap-2">
