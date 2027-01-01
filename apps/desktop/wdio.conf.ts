@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browser } from '@wdio/globals';
 
 const desktopDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -62,6 +63,14 @@ export const config = {
   waitforTimeout: 15_000,
   connectionRetryTimeout: 180_000,
   connectionRetryCount: 3,
+  // On Windows the driver can attach before the webview has loaded the app page.
+  before: async () => {
+    await browser.waitUntil(() => browser.execute(() => '__TAURI_INTERNALS__' in window), {
+      timeout: 30_000,
+      interval: 100,
+      timeoutMsg: 'the app page never loaded',
+    });
+  },
 };
 
 export default config;
