@@ -20,53 +20,70 @@ export function MembersList() {
   }
 
   return (
-    <div className="space-y-2">
-      <p className="m-0 text-sm font-medium">Members ({members.length})</p>
-      {isLoading && members.length === 0 ? (
-        <p className="text-xs text-muted">Loading members…</p>
-      ) : null}
-      {!isLoading && members.length === 0 ? (
-        <p className="text-xs text-muted">No members yet. Invite someone to get started.</p>
-      ) : null}
-      <ul className="space-y-2">
-        {members.map((member) => (
-          <li
-            key={member.userId}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
-          >
-            <div>
-              <p className="m-0 text-sm">{member.email ?? member.userId.slice(0, 8)}</p>
-              <p className="m-0 text-xs text-muted">
-                Joined {new Date(member.joinedAt).toLocaleDateString()}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {isAdmin && can('admin', 'members:update') ? (
-                <>
-                  <RoleSelect
-                    value={member.role}
-                    onChange={(role) => {
-                      void changeMemberRole(member.userId, role);
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      void removeTeamMember(member.userId);
-                    }}
-                  >
-                    Remove
-                  </Button>
-                </>
-              ) : (
-                <span className="text-xs text-muted capitalize">{member.role}</span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-2 text-[13px]">
+      {members.length === 0 ? (
+        <p className="text-muted">
+          {isLoading ? 'Loading members…' : 'No members yet. Invite someone to get started.'}
+        </p>
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+          <table className="w-full text-left text-foreground">
+            <thead className="bg-background text-muted">
+              <tr>
+                <th className="px-4 py-2 font-normal">Member</th>
+                <th className="px-4 py-2 font-normal">Joined</th>
+                <th className="px-4 py-2 font-normal">Role</th>
+                <th className="px-4 py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((member) => {
+                const name = member.email ?? member.userId.slice(0, 8);
+                const editable = isAdmin && can('admin', 'members:update');
+                return (
+                  <tr key={member.userId} className="h-13 border-t border-border">
+                    <td className="max-w-80 truncate px-4 font-medium">{name}</td>
+                    <td className="px-4 whitespace-nowrap">
+                      {new Date(member.joinedAt).toLocaleDateString(undefined, {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </td>
+                    <td className="w-40 px-4">
+                      {editable ? (
+                        <RoleSelect
+                          ariaLabel={`Role of ${name}`}
+                          value={member.role}
+                          onChange={(role) => void changeMemberRole(member.userId, role)}
+                        />
+                      ) : (
+                        <span className="capitalize">{member.role}</span>
+                      )}
+                    </td>
+                    <td className="px-4 text-right">
+                      {editable ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="text-[13px]"
+                          aria-label={`Remove ${name}`}
+                          onClick={() => void removeTeamMember(member.userId)}
+                        >
+                          Remove
+                        </Button>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       {error ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-destructive" role="alert">

@@ -1,6 +1,7 @@
 import type { UsagePeriod, WorkspaceUsageResponse } from '@xcreener/team-core';
 import { Button } from '@xcreener/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { Segmented } from '@/shared/components/Segmented';
 import { getWorkspaceUsage } from '../api';
 import { useTeamStore } from '../store';
 
@@ -11,8 +12,17 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 ** 3) {
+    return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  }
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
+
+const PERIODS: { value: UsagePeriod; label: string }[] = [
+  { value: '7d', label: '7 days' },
+  { value: '30d', label: '30 days' },
+  { value: '90d', label: '90 days' },
+];
 
 export function UsageReportsSection() {
   const activeWorkspace = useTeamStore((state) =>
@@ -48,77 +58,62 @@ export function UsageReportsSection() {
     return null;
   }
 
+  const totals = usage
+    ? [
+        { label: 'Library captures', value: usage.totals.libraryCaptures },
+        { label: 'Share links', value: usage.totals.shares },
+        { label: 'API captures', value: usage.totals.apiCaptures },
+        { label: 'Exports', value: usage.totals.exportCount },
+        { label: 'Storage', value: formatBytes(usage.totals.storageBytes) },
+      ]
+    : [];
+
   return (
-    <div className="space-y-3 rounded-md border border-border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-sm font-medium">Usage reports</p>
-        <div className="flex gap-1">
-          {(['7d', '30d', '90d'] as const).map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="sm"
-              variant={period === value ? 'primary' : 'secondary'}
-              onClick={() => setPeriod(value)}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
+    <div className="space-y-4 text-[13px] text-foreground">
+      <div className="w-70">
+        <Segmented ariaLabel="Period" value={period} options={PERIODS} onChange={setPeriod} />
       </div>
 
-      {loading ? <p className="text-xs text-muted">Loading usage…</p> : null}
+      {loading && !usage ? <p className="text-muted">Loading usage…</p> : null}
 
       {usage ? (
         <>
-          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-md border border-border p-2">
-              <p className="m-0 text-muted">Library captures</p>
-              <p className="m-0 text-lg font-semibold">{usage.totals.libraryCaptures}</p>
-            </div>
-            <div className="rounded-md border border-border p-2">
-              <p className="m-0 text-muted">Cloud shares</p>
-              <p className="m-0 text-lg font-semibold">{usage.totals.shares}</p>
-            </div>
-            <div className="rounded-md border border-border p-2">
-              <p className="m-0 text-muted">API captures</p>
-              <p className="m-0 text-lg font-semibold">{usage.totals.apiCaptures}</p>
-            </div>
-            <div className="rounded-md border border-border p-2">
-              <p className="m-0 text-muted">Exports</p>
-              <p className="m-0 text-lg font-semibold">{usage.totals.exportCount}</p>
-            </div>
-            <div className="rounded-md border border-border p-2 sm:col-span-2">
-              <p className="m-0 text-muted">Cloud storage</p>
-              <p className="m-0 text-lg font-semibold">{formatBytes(usage.totals.storageBytes)}</p>
-            </div>
-          </div>
+          <dl className="grid grid-cols-5 rounded-lg border border-border bg-surface">
+            {totals.map(({ label, value }) => (
+              <div key={label} className="flex min-w-0 flex-col-reverse p-4">
+                <dt className="text-muted">{label}</dt>
+                <dd className="truncate text-xl font-bold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {usage.byMember.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border text-muted">
-                    <th className="py-1 pr-2 font-medium">Member</th>
-                    <th className="py-1 pr-2 font-medium">Captures</th>
-                    <th className="py-1 pr-2 font-medium">Shares</th>
-                    <th className="py-1 font-medium">Storage</th>
+            <div className="overflow-hidden rounded-lg border border-border bg-surface">
+              <table className="w-full text-right tabular-nums">
+                <thead className="bg-background text-muted">
+                  <tr>
+                    <th className="px-4 py-2 text-left font-normal">Member</th>
+                    <th className="px-4 py-2 font-normal">Captures</th>
+                    <th className="px-4 py-2 font-normal">Links</th>
+                    <th className="px-4 py-2 font-normal">Storage</th>
                   </tr>
                 </thead>
                 <tbody>
                   {usage.byMember.map((member) => (
-                    <tr key={member.userId} className="border-b border-border/50">
-                      <td className="py-1 pr-2">{member.email ?? member.userId.slice(0, 8)}</td>
-                      <td className="py-1 pr-2">{member.libraryCaptures}</td>
-                      <td className="py-1 pr-2">{member.shares}</td>
-                      <td className="py-1">{formatBytes(member.storageBytes)}</td>
+                    <tr key={member.userId} className="border-t border-border">
+                      <td className="px-4 py-2 text-left font-medium">
+                        {member.email ?? member.userId.slice(0, 8)}
+                      </td>
+                      <td className="px-4 py-2">{member.libraryCaptures}</td>
+                      <td className="px-4 py-2">{member.shares}</td>
+                      <td className="px-4 py-2">{formatBytes(member.storageBytes)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="text-xs text-muted">No member activity in this period.</p>
+            <p className="text-muted">No member activity in this period.</p>
           )}
         </>
       ) : null}

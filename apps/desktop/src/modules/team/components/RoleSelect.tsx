@@ -11,17 +11,16 @@ interface RoleSelectProps {
   value: WorkspaceRole;
   onChange: (role: WorkspaceRole) => void;
   disabled?: boolean;
-  id?: string;
+  ariaLabel?: string;
 }
 
-export function RoleSelect({ value, onChange, disabled, id }: RoleSelectProps) {
+export function RoleSelect({ value, onChange, disabled, ariaLabel }: RoleSelectProps) {
   return (
     <Select
-      id={id}
+      aria-label={ariaLabel}
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value as WorkspaceRole)}
-      className="text-xs"
     >
       {(Object.keys(ROLE_LABELS) as WorkspaceRole[]).map((role) => (
         <option key={role} value={role}>

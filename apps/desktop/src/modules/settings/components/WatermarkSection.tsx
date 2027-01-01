@@ -39,16 +39,13 @@ export function WatermarkSection() {
   }
 
   return (
-    <SettingsGroup
-      title="Export watermark"
-      description="Applied on exports, share links, and integration uploads."
-    >
+    <SettingsGroup description="Applied on exports, share links, and integration uploads.">
       <SettingsToggle
         id="watermark-enabled"
         label="Show watermark on exports"
         hint={
           locked
-            ? 'Free plans always show the Xcreener watermark; you can pick its corner. Team Starter or Pro unlocks removal and customization (Team → Billing).'
+            ? 'Free plans always show the Xcreener watermark; you can pick its corner. Team Starter or Pro unlocks removal and customization (Plan and billing).'
             : undefined
         }
         checked={locked || watermarkEnabled}
