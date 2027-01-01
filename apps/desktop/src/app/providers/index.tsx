@@ -13,6 +13,7 @@ import { syncAutostart } from '@/modules/settings/autostart';
 import { useSettingsStore } from '@/modules/settings/store';
 import { TeamOnboardingHost } from '@/modules/team/components/TeamOnboardingHost';
 import { hydrateTeamFromSettings } from '@/modules/team/store';
+import { TitleBar } from '@/shared/components/TitleBar';
 import { isTauriRuntime } from '@/shared/lib/tauri';
 import type { ThemePreference } from '@/shared/types/settings';
 import { SETTING_KEYS } from '@/shared/types/settings';
@@ -101,8 +102,9 @@ export function AppProviders({ children }: AppProvidersProps) {
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-background p-6 font-sans text-foreground">
-        Loading Xcreener…
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        <TitleBar />
+        <p className="p-6">Loading Xcreener…</p>
       </div>
     );
   }

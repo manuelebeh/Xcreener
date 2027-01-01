@@ -16,24 +16,38 @@ function normalizeRect(startX: number, startY: number, endX: number, endY: numbe
   return { x, y, width, height };
 }
 
+const CORNERS = [
+  '-top-[3px] -left-[3px] border-t-[3px] border-l-[3px]',
+  '-top-[3px] -right-[3px] border-t-[3px] border-r-[3px]',
+  '-bottom-[3px] -left-[3px] border-b-[3px] border-l-[3px]',
+  '-right-[3px] -bottom-[3px] border-r-[3px] border-b-[3px]',
+];
+
 function RegionSelectionOverlay({ rect }: { rect: Rect }) {
   return (
     <>
       <div
-        className="pointer-events-none absolute border-2 border-primary bg-primary/10"
+        className="pointer-events-none absolute shadow-[0_0_0_1px_rgb(255_255_255/0.9),0_0_0_9999px_rgb(0_0_0/0.35)]"
         style={{
           left: rect.x,
           top: rect.y,
           width: rect.width,
           height: rect.height,
         }}
-      />
+      >
+        {CORNERS.map((corner) => (
+          <span
+            key={corner}
+            className={`absolute size-5 max-h-1/2 max-w-1/2 border-white ${corner}`}
+          />
+        ))}
+      </div>
       <div
         data-testid="region-selection-size"
-        className="pointer-events-none absolute rounded bg-black/70 px-2 py-1 text-xs text-white"
+        className="pointer-events-none absolute rounded-md bg-neutral-950 px-2 py-1 text-xs font-medium text-white tabular-nums"
         style={{
           left: rect.x,
-          top: Math.max(0, rect.y - 28),
+          top: Math.max(0, rect.y - 32),
         }}
       >
         {Math.round(rect.width)} × {Math.round(rect.height)}
@@ -96,7 +110,7 @@ export function RegionSelector({
   return (
     <div
       data-testid="region-selector"
-      className={`absolute inset-0 ${disabled ? 'pointer-events-none' : 'cursor-crosshair'}`}
+      className={`absolute inset-0 overflow-hidden ${disabled ? 'pointer-events-none' : 'cursor-crosshair'}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
