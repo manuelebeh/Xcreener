@@ -121,3 +121,30 @@ pub fn e2e_is_capture_overlay_visible(app: AppHandle) -> Result<bool, String> {
         .is_visible()
         .map_err(|error| error.to_string())
 }
+
+/// msedgedriver asks for its debugging port through `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`, which
+/// WebView2 ignores on the CI runners. Set the same arguments from the app so the port opens.
+/// Every window needs them: webviews that share a data directory must use the same arguments.
+pub fn set_webview_browser_args(config: &mut tauri::Config, args: &str) {
+    for window in &mut config.app.windows {
+        window.additional_browser_args = Some(args.to_string());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gives_every_window_the_same_browser_args() {
+        let mut config: tauri::Config =
+            serde_json::from_str(include_str!("../tauri.conf.json")).expect("valid config");
+
+        set_webview_browser_args(&mut config, "--remote-debugging-port=0");
+
+        assert!(config.app.windows.len() > 1);
+        assert!(config.app.windows.iter().all(|window| {
+            window.additional_browser_args.as_deref() == Some("--remote-debugging-port=0")
+        }));
+    }
+}
