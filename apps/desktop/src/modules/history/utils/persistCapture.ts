@@ -7,7 +7,7 @@ import { deleteCaptureFiles, writeCaptureFiles } from './captureFiles';
 import { generateCaptureFilename } from './filenames';
 
 export interface PersistCaptureInput {
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   width: number;
   height: number;
 }

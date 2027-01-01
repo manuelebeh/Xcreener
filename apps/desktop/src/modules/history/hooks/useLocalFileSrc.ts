@@ -2,7 +2,7 @@ import { convertFileSrc } from '@tauri-apps/api/core';
 import { readFile } from '@tauri-apps/plugin-fs';
 import { useEffect, useState } from 'react';
 
-function bytesToObjectUrl(bytes: Uint8Array, mimeType: string): string {
+function bytesToObjectUrl(bytes: Uint8Array<ArrayBuffer>, mimeType: string): string {
   const blob = new Blob([bytes], { type: mimeType });
   return URL.createObjectURL(blob);
 }

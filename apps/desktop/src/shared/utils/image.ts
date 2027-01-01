@@ -1,14 +1,22 @@
-export function bytesToBlob(bytes: Uint8Array | number[], mimeType = 'image/png'): Blob {
+export function bytesToBlob(
+  bytes: Uint8Array<ArrayBuffer> | number[],
+  mimeType = 'image/png'
+): Blob {
   const uint8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   return new Blob([uint8], { type: mimeType });
 }
 
-export function bytesToObjectUrl(bytes: Uint8Array | number[], mimeType = 'image/png'): string {
+export function bytesToObjectUrl(
+  bytes: Uint8Array<ArrayBuffer> | number[],
+  mimeType = 'image/png'
+): string {
   return URL.createObjectURL(bytesToBlob(bytes, mimeType));
 }
 
 /** Fast path for live capture IPC bytes - works reliably with canvas drawImage in Tauri. */
-export async function bytesToImageBitmap(bytes: Uint8Array | number[]): Promise<ImageBitmap> {
+export async function bytesToImageBitmap(
+  bytes: Uint8Array<ArrayBuffer> | number[]
+): Promise<ImageBitmap> {
   return createImageBitmap(bytesToBlob(bytes, 'image/png'));
 }
 
@@ -26,13 +34,15 @@ function loadImage(objectUrl: string): Promise<HTMLImageElement> {
  * Required when reopening from disk - direct createImageBitmap(blob) can yield
  * empty bitmaps in WKWebView while still reporting correct dimensions.
  */
-export async function decodePngBytesToBitmap(bytes: Uint8Array | number[]): Promise<ImageBitmap> {
+export async function decodePngBytesToBitmap(
+  bytes: Uint8Array<ArrayBuffer> | number[]
+): Promise<ImageBitmap> {
   return decodeImageBytesToBitmap(bytes, 'image/png');
 }
 
 /** Same as decodePngBytesToBitmap for any image format the WebView can decode. */
 export async function decodeImageBytesToBitmap(
-  bytes: Uint8Array | number[],
+  bytes: Uint8Array<ArrayBuffer> | number[],
   mimeType: string
 ): Promise<ImageBitmap> {
   const blob = bytesToBlob(bytes, mimeType);
@@ -70,7 +80,7 @@ export async function cropObjectUrlToPngBytes(
   objectUrl: string,
   rect: { x: number; y: number; width: number; height: number },
   displaySize?: { width: number; height: number }
-): Promise<{ bytes: Uint8Array; width: number; height: number }> {
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; width: number; height: number }> {
   const image = await loadImage(objectUrl);
   const displayWidth = displaySize?.width ?? image.width;
   const displayHeight = displaySize?.height ?? image.height;

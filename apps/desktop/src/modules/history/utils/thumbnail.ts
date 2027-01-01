@@ -45,7 +45,7 @@ export function computeThumbnailSize(
 }
 
 export async function generateThumbnailBytes(
-  pngBytes: Uint8Array,
+  pngBytes: Uint8Array<ArrayBuffer>,
   width: number,
   height: number
 ): Promise<Uint8Array> {

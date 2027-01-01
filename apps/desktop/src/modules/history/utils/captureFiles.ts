@@ -23,7 +23,7 @@ export async function ensureCaptureDirectories(date = new Date()): Promise<{
 }
 
 export async function writeCaptureFiles(
-  pngBytes: Uint8Array,
+  pngBytes: Uint8Array<ArrayBuffer>,
   width: number,
   height: number,
   date = new Date()
@@ -42,7 +42,7 @@ export async function writeCaptureFiles(
   return { capturePath, thumbnailPath };
 }
 
-export async function readCaptureBytes(filepath: string): Promise<Uint8Array> {
+export async function readCaptureBytes(filepath: string): Promise<Uint8Array<ArrayBuffer>> {
   const data = await readFile(filepath);
   // Copy so the buffer stays valid after decode (WKWebView can invalidate views).
   return new Uint8Array(data);

@@ -3,7 +3,7 @@ import { persistCapture } from '@/modules/history/utils/persistCapture';
 import { decodeImageBytesToBitmap } from '@/shared/utils/image';
 import { sniffImageMime } from './imageFormats';
 
-async function bitmapToPngBytes(bitmap: ImageBitmap): Promise<Uint8Array> {
+async function bitmapToPngBytes(bitmap: ImageBitmap): Promise<Uint8Array<ArrayBuffer>> {
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
@@ -29,7 +29,7 @@ async function bitmapToPngBytes(bitmap: ImageBitmap): Promise<Uint8Array> {
  * Opens an image file's bytes in the editor and saves it to the library like a capture.
  * Throws a readable error when the bytes are not a supported image.
  */
-export async function importScreenshotBytes(bytes: Uint8Array): Promise<void> {
+export async function importScreenshotBytes(bytes: Uint8Array<ArrayBuffer>): Promise<void> {
   const mimeType = sniffImageMime(bytes);
   if (!mimeType) {
     throw new Error('Unsupported image. Use PNG, JPEG, WebP, GIF or BMP.');
