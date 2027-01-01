@@ -198,7 +198,8 @@ async function runWebDriverSuite() {
   } finally {
     try {
       if (process.platform === 'win32') {
-        driver.kill();
+        // kill() only stops the shell: tauri-driver would keep our pipes open and this script alive.
+        await run('taskkill', ['/pid', String(driver.pid), '/t', '/f']);
       } else {
         process.kill(-driver.pid);
       }

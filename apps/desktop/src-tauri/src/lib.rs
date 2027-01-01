@@ -65,6 +65,13 @@ pub fn run() {
         tray::show_main_window(app);
     }));
 
+    let mut context: tauri::Context = tauri::generate_context!();
+    if cfg!(debug_assertions) {
+        if let Ok(args) = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+            test_support::set_webview_browser_args(context.config_mut(), &args);
+        }
+    }
+
     builder
         .manage(db::Db::default())
         .manage(cloud_auth::CloudAuth::default())
@@ -193,6 +200,6 @@ pub fn run() {
             e2e_is_main_window_visible,
             e2e_is_capture_overlay_visible,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

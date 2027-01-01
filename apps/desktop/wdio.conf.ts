@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browser } from '@wdio/globals';
 
 const desktopDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -37,6 +38,14 @@ function resolveTauriOptions() {
   return options;
 }
 
+/** Runs in the page. */
+function currentWindowLabel() {
+  const { __TAURI_INTERNALS__: internals } = window as Window & {
+    __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label: string } } };
+  };
+  return internals?.metadata?.currentWindow?.label ?? null;
+}
+
 export const config = {
   runner: 'local',
   hostname: '127.0.0.1',
@@ -62,6 +71,21 @@ export const config = {
   waitforTimeout: 15_000,
   connectionRetryTimeout: 180_000,
   connectionRetryCount: 3,
+  // The driver attaches to any webview, sometimes before its page loads. Specs need the main window.
+  before: async () => {
+    await browser.waitUntil(
+      async () => {
+        for (const handle of await browser.getWindowHandles()) {
+          await browser.switchToWindow(handle);
+          if ((await browser.execute(currentWindowLabel)) === 'main') {
+            return true;
+          }
+        }
+        return false;
+      },
+      { timeout: 30_000, interval: 100, timeoutMsg: 'the main window never loaded' }
+    );
+  },
 };
 
 export default config;
