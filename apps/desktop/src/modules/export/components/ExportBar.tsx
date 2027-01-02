@@ -1,9 +1,8 @@
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { ask } from '@tauri-apps/plugin-dialog';
-import { SHARE_EXPIRY_LABELS, SHARE_EXPIRY_OPTIONS, type ShareExpiry } from '@xcreener/cloud-core';
 import type { IntegrationProvider } from '@xcreener/integrations-core';
 import { INTEGRATION_LABELS, isEnterpriseIntegrationProvider } from '@xcreener/integrations-core';
-import { Button, Label, Select, Slider } from '@xcreener/ui';
+import { Button, Label, Select } from '@xcreener/ui';
 import { useCallback, useRef, useState } from 'react';
 import { captureExportCompleted } from '@/integrations/posthog/events';
 import { isCloudConfigured } from '@/modules/cloud/config';
@@ -13,14 +12,19 @@ import { useEditorStore } from '@/modules/editor/store';
 import { SendToIntegrationDialog } from '@/modules/integrations/components/SendToIntegrationDialog';
 import { useIntegrationsStore } from '@/modules/integrations/store';
 import { hasEnterpriseIntegrationsAccess } from '@/modules/licensing/premiumAccess';
+import { SliderField } from '@/shared/components/SliderField';
+import { useDismiss } from '@/shared/hooks/useDismiss';
+import { THIS_DEVICE } from '@/shared/lib/platform';
 import { useExportRender } from '../hooks/useExportRender';
 import { useExportStore } from '../store';
 import { copyExportToClipboard } from '../utils/copyExport';
 import { EXPORT_FORMATS, type ExportFormat, formatLabel } from '../utils/formats';
 import { saveExportBlob } from '../utils/saveExport';
+import { SharePopover } from './SharePopover';
 
-export function ExportBar({ embedded = false }: { embedded?: boolean }) {
+export function ExportBar() {
   const screenshot = useEditorStore((s) => s.screenshot);
+  const captureId = useEditorStore((s) => s.captureId);
   const format = useExportStore((s) => s.format);
   const quality = useExportStore((s) => s.quality);
   const shareExpiry = useExportStore((s) => s.shareExpiry);
@@ -30,21 +34,21 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
   const setQuality = useExportStore((s) => s.setQuality);
   const setShareExpiry = useExportStore((s) => s.setShareExpiry);
   const setIsExporting = useExportStore((s) => s.setIsExporting);
+  const lastShareToken = useExportStore((s) => s.shareTokens[captureId]);
+  const setShareToken = useExportStore((s) => s.setShareToken);
+  const markShared = useExportStore((s) => s.markShared);
   const setLastMessage = useExportStore((s) => s.setLastMessage);
   const isAuthenticated = useCloudAuthStore((s) => s.isAuthenticated);
   const cloudConfigured = isCloudConfigured();
   const connections = useIntegrationsStore((s) => s.connections);
-  const connectedIntegrations = connections
-    .filter((item) => item.connected)
-    .map((item) => item.provider)
-    .filter(
-      (provider) => !isEnterpriseIntegrationProvider(provider) || hasEnterpriseIntegrationsAccess()
-    );
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<HTMLDivElement>(null);
+  const closeShare = useCallback(() => setShareOpen(false), []);
+  useDismiss(shareRef, shareOpen, closeShare);
 
   const { exportImage } = useExportRender();
   const dragBlobRef = useRef<Blob | null>(null);
   const [dragReady, setDragReady] = useState(false);
-  const [lastShareToken, setLastShareToken] = useState<string | null>(null);
   const [sendProvider, setSendProvider] = useState<IntegrationProvider | null>(null);
   const [pendingSendBlob, setPendingSendBlob] = useState<Blob | null>(null);
   const [pendingSendFormat, setPendingSendFormat] = useState<ExportFormat>('png');
@@ -116,8 +120,9 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
           }
 
           const share = await uploadShare(result.blob, shareExpiry, `xcreener-export.${format}`);
+          markShared(captureId);
+          setShareToken(captureId, share.token);
           await writeText(share.url);
-          setLastShareToken(share.token);
           setLastMessage(`Share link copied · ${share.url}${compressionMessage}`);
           return;
         }
@@ -160,14 +165,17 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
       }
     },
     [
+      captureId,
       exportImage,
       format,
       isAuthenticated,
       isExporting,
+      markShared,
       quality,
       screenshot,
       setIsExporting,
       setLastMessage,
+      setShareToken,
       shareExpiry,
     ]
   );
@@ -193,194 +201,101 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
     return null;
   }
 
-  const shareButton = cloudConfigured ? (
-    <Button
-      type="button"
-      size="sm"
-      variant="secondary"
-      onClick={() => runExport('share')}
-      disabled={isExporting}
-      data-testid="export-share-button"
-    >
-      Share link
-    </Button>
-  ) : null;
-
-  const sendMenu =
-    connectedIntegrations.length > 0 ? (
-      <div className="relative">
-        <Select
-          id="send-integration-select"
-          defaultValue=""
-          onChange={(event) => {
-            const provider = event.target.value as IntegrationProvider;
-            if (provider) {
-              void runExport('send', provider);
-              event.target.value = '';
-            }
-          }}
+  return (
+    <div className="space-y-3" data-testid="export-bar">
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          className="h-9! flex-1 text-[13px]"
+          onClick={() => runExport('save')}
           disabled={isExporting}
-          data-testid="export-send-select"
-          aria-label="Send to integration"
+          data-testid="export-save-button"
         >
-          <option value="">Send to…</option>
-          {connectedIntegrations.map((provider) => (
-            <option key={provider} value={provider}>
-              {INTEGRATION_LABELS[provider]}
-            </option>
-          ))}
-        </Select>
+          {isExporting ? 'Exporting…' : 'Save'}
+        </Button>
+        <Label htmlFor="export-format" className="sr-only">
+          Format
+        </Label>
+        <div className="w-[86px] shrink-0">
+          <Select
+            id="export-format"
+            className="h-9!"
+            value={format}
+            onChange={(event) => setFormat(event.target.value as ExportFormat)}
+            data-testid="export-format-select"
+          >
+            {EXPORT_FORMATS.map((item) => (
+              <option key={item} value={item}>
+                {formatLabel(item)}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
-    ) : null;
 
-  const content = (
-    <div className="w-full space-y-4" data-testid="export-bar">
-      {!embedded ? (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">Export</p>
-            <p className="text-xs text-muted">PNG, JPG, WebP · copy · drag-out · cloud link</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => runExport('save')}
-              disabled={isExporting}
-              data-testid="export-save-button"
-            >
-              {isExporting ? 'Exporting…' : 'Export'}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => runExport('copy')}
-              disabled={isExporting}
-              data-testid="export-copy-button"
-            >
-              Copy
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => runExport('drag')}
-              disabled={isExporting}
-              data-testid="export-drag-button"
-            >
-              Prepare drag
-            </Button>
-            {shareButton}
-            {sendMenu}
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              className="flex-1"
-              onClick={() => runExport('save')}
-              disabled={isExporting}
-              data-testid="export-save-button"
-            >
-              {isExporting ? 'Exporting…' : 'Export'}
-            </Button>
-            <Label htmlFor="export-format" className="sr-only">
-              Format
-            </Label>
-            <div className="w-24 shrink-0">
-              <Select
-                id="export-format"
-                value={format}
-                onChange={(event) => setFormat(event.target.value as ExportFormat)}
-                data-testid="export-format-select"
-              >
-                {EXPORT_FORMATS.map((item) => (
-                  <option key={item} value={item}>
-                    {formatLabel(item)}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => runExport('copy')}
-              disabled={isExporting}
-              data-testid="export-copy-button"
-            >
-              Copy
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => runExport('drag')}
-              disabled={isExporting}
-              data-testid="export-drag-button"
-            >
-              Prepare drag
-            </Button>
-            {shareButton}
-            {sendMenu}
-          </div>
-        </div>
-      )}
+      {format !== 'png' ? (
+        <SliderField
+          label="Quality"
+          readout={`${quality}%`}
+          value={quality}
+          min={50}
+          max={100}
+          onChange={setQuality}
+        />
+      ) : null}
 
-      <div className="grid grid-cols-2 gap-4">
-        {embedded ? null : (
-          <div className="space-y-1.5">
-            <Label htmlFor="export-format">Format</Label>
-            <Select
-              id="export-format"
-              value={format}
-              onChange={(event) => setFormat(event.target.value as ExportFormat)}
-              data-testid="export-format-select"
-            >
-              {EXPORT_FORMATS.map((item) => (
-                <option key={item} value={item}>
-                  {formatLabel(item)}
-                </option>
-              ))}
-            </Select>
-          </div>
-        )}
-
-        {format !== 'png' ? (
-          <div className="space-y-1.5">
-            <Label>Quality ({quality}%)</Label>
-            <Slider
-              min={50}
-              max={100}
-              step={1}
-              value={[quality]}
-              onValueChange={(value) => setQuality(value[0] ?? quality)}
-              data-testid="export-quality-slider"
-            />
-          </div>
-        ) : null}
-
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="flex-1 text-[13px]"
+          onClick={() => runExport('copy')}
+          disabled={isExporting}
+          data-testid="export-copy-button"
+        >
+          Copy
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="flex-1 text-[13px]"
+          onClick={() => runExport('drag')}
+          disabled={isExporting}
+          data-testid="export-drag-button"
+        >
+          Drag out
+        </Button>
         {cloudConfigured ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="share-expiry">Link expiry</Label>
-            <Select
-              id="share-expiry"
-              value={shareExpiry}
-              onChange={(event) => setShareExpiry(event.target.value as ShareExpiry)}
-              data-testid="share-expiry-select"
+          <div ref={shareRef} className="flex-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="w-full text-[13px]"
+              aria-expanded={shareOpen}
+              aria-haspopup="dialog"
+              onClick={() => setShareOpen((value) => !value)}
+              data-testid="export-share-toggle"
             >
-              {SHARE_EXPIRY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {SHARE_EXPIRY_LABELS[option]}
-                </option>
-              ))}
-            </Select>
+              Share
+            </Button>
+            {shareOpen ? (
+              <SharePopover
+                expiry={shareExpiry}
+                onExpiryChange={setShareExpiry}
+                busy={isExporting}
+                isAuthenticated={isAuthenticated}
+                connections={connections}
+                onShare={() => void runExport('share')}
+                onSend={(provider) => {
+                  closeShare();
+                  void runExport('send', provider);
+                }}
+                onClose={closeShare}
+              />
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -397,11 +312,13 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
         </button>
       ) : null}
 
-      {lastMessage ? (
-        <p className="text-xs text-muted" data-testid="export-status-message">
-          {lastMessage}
-        </p>
-      ) : null}
+      <p
+        className="text-[13px] break-words text-muted"
+        role="status"
+        data-testid="export-status-message"
+      >
+        {lastMessage ?? `Your edits stay on ${THIS_DEVICE} until you share.`}
+      </p>
 
       {lastShareToken ? (
         <Button
@@ -411,7 +328,7 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
           onClick={() => {
             void revokeShare(lastShareToken)
               .then(() => {
-                setLastShareToken(null);
+                setShareToken(captureId, undefined);
                 setLastMessage('Share link revoked');
               })
               .catch((error) =>
@@ -434,6 +351,7 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
             setPendingSendBlob(null);
           }}
           onSent={async (message, url) => {
+            markShared(captureId);
             if (url) {
               await writeText(url);
               setLastMessage(`${message} · link copied`);
@@ -445,10 +363,4 @@ export function ExportBar({ embedded = false }: { embedded?: boolean }) {
       ) : null}
     </div>
   );
-
-  if (embedded) {
-    return content;
-  }
-
-  return <div className="rounded-lg border border-border bg-surface p-4">{content}</div>;
 }

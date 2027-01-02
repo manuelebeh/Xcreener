@@ -6,7 +6,7 @@ use tauri::{
 };
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
-/// The "Capture" menu item, kept so its shortcut label follows user changes.
+/// The "New capture" menu item, kept so its shortcut label follows user changes.
 pub struct TrayCaptureItem(MenuItem<Wry>);
 
 fn toggle_main_window(app: &AppHandle) {
@@ -52,21 +52,21 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let capture_item = MenuItem::with_id(
         app,
         "capture",
-        "Capture",
+        "New capture",
         true,
         registered_capture_shortcut(app),
     )?;
-    let reopen_item = MenuItem::with_id(app, "reopen", "Reopen Last Capture", true, None::<&str>)?;
-    let history_item = MenuItem::with_id(app, "history", "History", true, None::<&str>)?;
+    let reopen_item = MenuItem::with_id(app, "reopen", "Reopen last capture", true, None::<&str>)?;
+    let history_item = MenuItem::with_id(app, "history", "Library", true, None::<&str>)?;
     let open_item = MenuItem::with_id(app, "open", "Open Xcreener", true, None::<&str>)?;
     let settings_item = MenuItem::with_id(
         app,
         "settings",
-        "Settings…",
+        "Settings",
         true,
         Some("CmdOrControl+Comma"),
     )?;
-    let quit_item = MenuItem::with_id(app, "quit", "Quit Xcreener", true, Some("CmdOrControl+Q"))?;
+    let quit_item = MenuItem::with_id(app, "quit", "Quit", true, Some("CmdOrControl+Q"))?;
     let menu = Menu::with_items(
         app,
         &[

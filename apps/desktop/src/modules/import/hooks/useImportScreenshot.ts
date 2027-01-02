@@ -3,6 +3,7 @@ import { readFile } from '@tauri-apps/plugin-fs';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCaptureStore } from '@/modules/capture/store';
+import { useTabsStore } from '@/modules/tabs';
 import { IMPORT_EXTENSIONS } from '../utils/imageFormats';
 import { importScreenshotBytes } from '../utils/importScreenshot';
 
@@ -12,9 +13,13 @@ export function useImportScreenshot() {
   const setError = useCaptureStore((s) => s.setError);
 
   const run = useCallback(
-    async (load: () => Promise<Uint8Array<ArrayBuffer>>) => {
+    async (load: () => Promise<Uint8Array<ArrayBuffer>>, name?: string) => {
       try {
         await importScreenshotBytes(await load());
+        const opened = useTabsStore.getState().tabs.at(-1);
+        if (opened && name) {
+          useTabsStore.getState().rename(opened.id, name.replace(/\.\w+$/, ''));
+        }
         navigate('/');
       } catch (error) {
         setError(error instanceof Error ? error.message : String(error));
@@ -24,7 +29,8 @@ export function useImportScreenshot() {
   );
 
   const importFromPath = useCallback(
-    (path: string) => run(async () => new Uint8Array(await readFile(path))),
+    (path: string) =>
+      run(async () => new Uint8Array(await readFile(path)), path.split(/[\\/]/).at(-1)),
     [run]
   );
 

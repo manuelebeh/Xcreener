@@ -1,7 +1,9 @@
 import { Button } from '@xcreener/ui';
 import { useState } from 'react';
 import { createComment } from '../api';
+import { numberComments } from '../comments';
 import { useCollabStore } from '../store';
+import { CommentNumber } from './CommentNumber';
 
 export function CommentsPanel() {
   const documentId = useCollabStore((s) => s.documentId);
@@ -19,32 +21,62 @@ export function CommentsPanel() {
   }
 
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-surface p-3">
+    <section
+      aria-label="Comments"
+      className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-4 text-[13px] text-foreground"
+    >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-foreground">Comments</h3>
+        <h3 className="text-sm font-bold">Comments</h3>
         <Button
           type="button"
           size="sm"
           variant={commentMode ? 'primary' : 'secondary'}
+          className="text-[13px]"
           onClick={() => setCommentMode(!commentMode)}
         >
-          {commentMode ? 'Cancel pin' : 'Pin comment'}
+          {commentMode ? 'Cancel pin' : 'Pin a comment'}
         </Button>
       </div>
 
+      <ul className="min-h-0 flex-1 overflow-y-auto">
+        {comments.length === 0 ? (
+          <li className="border-t border-border py-3 text-muted">
+            No comments yet. Pin one on the capture or write below.
+          </li>
+        ) : null}
+        {numberComments(comments).map(({ comment, number }) => (
+          <li key={comment.id} className="flex gap-2 border-t border-border py-3">
+            <CommentNumber number={number} />
+            <div className="min-w-0 break-words">
+              <p>
+                <span className="font-bold">{comment.userEmail ?? 'Teammate'}</span>{' '}
+                <time className="text-muted" dateTime={comment.createdAt}>
+                  {new Date(comment.createdAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </time>
+              </p>
+              <p className="whitespace-pre-wrap select-text">{comment.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {pendingAnchor ? (
+        <p className="text-muted">The comment will be pinned where you clicked.</p>
+      ) : null}
       <textarea
-        className="min-h-20 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-        placeholder="Add a comment… Use @email@company.com to mention"
+        aria-label="Comment"
+        className="sg-focus-ring h-[76px] w-full shrink-0 resize-none rounded-md border border-border bg-background p-3 placeholder:text-muted"
+        placeholder="Write a comment. Use @ to mention someone."
         value={body}
         onChange={(event) => setBody(event.target.value)}
       />
-      {pendingAnchor ? (
-        <p className="text-xs text-muted">
-          Pinned at ({Math.round(pendingAnchor.x * 100)}%, {Math.round(pendingAnchor.y * 100)}%)
-        </p>
-      ) : null}
       <Button
         type="button"
+        size="sm"
+        className="w-full text-[13px]"
         disabled={!body.trim() || submitting}
         onClick={() => {
           setSubmitting(true);
@@ -70,29 +102,10 @@ export function CommentsPanel() {
       </Button>
 
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-destructive" role="alert">
           {error}
         </p>
       ) : null}
-
-      <ul className="space-y-2">
-        {comments.length === 0 ? (
-          <li className="text-xs text-muted">
-            No comments yet — pin one on the canvas or post above.
-          </li>
-        ) : null}
-        {comments.map((comment) => (
-          <li key={comment.id} className="rounded-md border border-border/70 px-3 py-2 text-sm">
-            <p className="text-xs text-muted">{comment.userEmail ?? 'Teammate'}</p>
-            <p className="text-foreground">{comment.body}</p>
-            {comment.anchor ? (
-              <p className="text-xs text-muted">
-                Pin ({Math.round(comment.anchor.x * 100)}%, {Math.round(comment.anchor.y * 100)}%)
-              </p>
-            ) : null}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

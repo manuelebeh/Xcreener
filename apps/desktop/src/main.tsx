@@ -18,6 +18,11 @@ function isOverlayWindow(): boolean {
   }
 }
 
+const overlay = isOverlayWindow();
+if (!overlay) {
+  document.documentElement.classList.add('main-window');
+}
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>{isOverlayWindow() ? <CaptureOverlayRoot /> : <App />}</React.StrictMode>
+  <React.StrictMode>{overlay ? <CaptureOverlayRoot /> : <App />}</React.StrictMode>
 );

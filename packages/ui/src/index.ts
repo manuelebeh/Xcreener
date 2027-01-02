@@ -5,6 +5,7 @@ export { Label, type LabelProps } from './components/Label';
 export { Select, type SelectProps } from './components/Select';
 export { Slider, type SliderProps } from './components/Slider';
 export { Tooltip, type TooltipProps, TooltipProvider } from './components/Tooltip';
+export { PortalContainerProvider } from './lib/portalContainer';
 export {
   type ResolvedTheme,
   type ThemePreference,

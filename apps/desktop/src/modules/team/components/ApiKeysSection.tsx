@@ -2,6 +2,7 @@ import type { ApiKeyResponse, CreateApiKeyResponse } from '@xcreener/api-core';
 import { hasApiAccess } from '@xcreener/team-core';
 import { Button, Input } from '@xcreener/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { SettingsGroup, SettingsRow } from '@/shared/components/SettingsGroup';
 import { createApiKey, listApiKeys, revokeApiKey } from '../api-keys';
 import { useTeamStore } from '../store';
 
@@ -43,12 +44,12 @@ export function ApiKeysSection() {
 
   if (!hasApiAccess(activeWorkspace.plan)) {
     return (
-      <div className="space-y-2 rounded-md border border-border p-3">
-        <p className="m-0 text-sm font-medium">API keys</p>
-        <p className="m-0 text-xs text-muted">
-          Upgrade to Team Pro to create API keys for VS Code, Figma, and Notion plugins.
-        </p>
-      </div>
+      <SettingsGroup>
+        <SettingsRow
+          label="Available with Team Pro"
+          hint="API keys connect the VS Code, Figma and Notion plugins."
+        />
+      </SettingsGroup>
     );
   }
 
@@ -92,16 +93,17 @@ export function ApiKeysSection() {
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-3">
-      <p className="m-0 text-sm font-medium">API keys</p>
-      <p className="m-0 text-xs text-muted">
+    <div className="space-y-3 text-[13px] text-foreground">
+      <p className="text-muted">
         Create keys for plugins and automation. The full key is shown once on creation.
       </p>
 
       {revealedKey ? (
-        <div className="space-y-2 rounded-md border border-accent/40 bg-accent/5 p-3">
-          <p className="m-0 text-xs font-medium text-foreground">New API key — copy now</p>
-          <code className="block select-text break-all rounded bg-surface px-2 py-1 text-xs">
+        <div className="space-y-2 rounded-lg bg-soft p-4">
+          <p className="m-0 text-xs font-medium text-foreground">
+            New API key. Copy it now, it is shown once.
+          </p>
+          <code className="block select-text break-all rounded-sm bg-surface px-2 py-1 text-xs">
             {revealedKey.key}
           </code>
           <div className="flex gap-2">
@@ -127,7 +129,7 @@ export function ApiKeysSection() {
             id="api-key-name"
             value={newKeyName}
             onChange={(event) => setNewKeyName(event.target.value)}
-            placeholder="VS Code — MacBook"
+            placeholder="VS Code on my laptop"
             className="mt-1"
           />
         </label>
@@ -144,32 +146,30 @@ export function ApiKeysSection() {
       {loading ? <p className="text-xs text-muted">Loading keys…</p> : null}
 
       {keys.length > 0 ? (
-        <ul className="m-0 list-none space-y-2 p-0">
+        <SettingsGroup>
           {keys.map((key) => (
-            <li
+            <SettingsRow
               key={key.id}
-              className="flex items-center justify-between gap-2 rounded-md border border-border px-2 py-1.5 text-xs"
+              label={key.name}
+              hint={`${key.keyPrefix}… · created ${new Date(key.createdAt).toLocaleDateString()}${
+                key.lastUsedAt
+                  ? ` · last used ${new Date(key.lastUsedAt).toLocaleDateString()}`
+                  : ''
+              }`}
             >
-              <div>
-                <p className="m-0 font-medium">{key.name}</p>
-                <p className="m-0 text-muted">
-                  {key.keyPrefix}… · created {new Date(key.createdAt).toLocaleDateString()}
-                  {key.lastUsedAt
-                    ? ` · last used ${new Date(key.lastUsedAt).toLocaleDateString()}`
-                    : ''}
-                </p>
-              </div>
               <Button
                 type="button"
                 size="sm"
                 variant="secondary"
+                className="text-[13px]"
+                aria-label={`Revoke ${key.name}`}
                 onClick={() => void handleRevoke(key.id)}
               >
                 Revoke
               </Button>
-            </li>
+            </SettingsRow>
           ))}
-        </ul>
+        </SettingsGroup>
       ) : (
         !loading && <p className="text-xs text-muted">No API keys yet.</p>
       )}

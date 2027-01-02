@@ -59,7 +59,7 @@ export function TextOptions({ annotation }: { annotation: TextAnnotation }) {
         value={annotation.text}
         onFocus={pushHistory}
         onChange={(event) => update({ text: event.target.value })}
-        className="sg-focus-ring w-full resize-none rounded-md border border-border bg-transparent px-2.5 py-1.5 text-xs text-foreground"
+        className="sg-focus-ring w-full resize-none rounded-md border border-border bg-transparent px-3 py-2 text-xs text-foreground"
       />
       <FontPicker
         value={annotation.fontFamily}
@@ -127,7 +127,7 @@ export function TextOptions({ annotation }: { annotation: TextAnnotation }) {
         <button
           type="button"
           disabled={!annotation.backgroundColor}
-          className="sg-focus-ring rounded-md px-1.5 py-1 text-muted hover:text-foreground disabled:opacity-40"
+          className="sg-focus-ring rounded-md px-2 py-1 text-muted hover:text-foreground disabled:opacity-40"
           onClick={() => change({ backgroundColor: null })}
         >
           Clear

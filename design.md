@@ -1,6 +1,6 @@
 # Design - Xcreener
 
-Desktop redesign locked 2026-10-13: the category standard, executed with care.
+Desktop redesign locked 2026-10-13, screens revised 2027-01-01 from the "Desktop" page of the Xcreener Paper file, then refined the same day from its "2. Studio" page.
 Agents and design skills read this file first; pages defer to it. Amend intentionally: the file is the rule.
 
 **Scope:** this describes the desktop app (`apps/desktop`). Web and mobile still
@@ -15,9 +15,9 @@ shared tokens from `packages/design-tokens/tokens.json` for this app only
 ## Direction (desktop)
 
 - **Thesis** · the image is the subject; the app is native-feeling chrome that recedes. No experimental metaphor or non-standard navigation.
-- **World** · neutral cool-gray chrome that follows the system theme, one blue accent for selection and primary actions, a darker neutral stage behind the canvas, system sans, 1px hairlines, 6px control radius, 10px panel radius.
+- **World** · neutral cool-gray chrome that follows the system theme, one blue accent for selection and primary actions, amber for what leaves the computer, a darker neutral stage behind the canvas, system sans, 1px hairlines, 8px control radius, 12px card radius.
 - **Story** · a user captures, lands in the editor, tweaks format and style in the right inspector, and exports from the same place.
-- **First viewport** · full window, no page scroll. Top toolbar with the wordmark on the left and Editor / Library / Settings centered. Canvas stage on the left, 320px inspector on the right with collapsible sections, Export pinned at its foot.
+- **First viewport** · full window, no page scroll. Top bar merged with the title bar: Library, Templates and the open captures on the left, New capture and Settings on the right. Canvas stage on the left, tools in a column on the left, 280px inspector and its icon tabs on the right, export pinned at the foot of the inspector.
 
 ## System
 
@@ -30,45 +30,69 @@ shared tokens from `packages/design-tokens/tokens.json` for this app only
 ## Layout
 
 - **Window** · full-height, no page scroll; default 1120x740, minimum 900x600
-- **Toolbar** · `AppTopNav`: wordmark left, segmented Editor / Library / Settings centered, New capture (Tauri only) and notifications right
-- **Editor** · two columns: stage left, 320 to 340px inspector right
-  - Stage: persistent annotation tool strip (tools, undo, redo; Collaborate popover on the right when signed in to the cloud) on top, capture centered on a darker neutral, status bar below (preset, size, Fit %)
-  - Inspector: scrolling collapsible sections, **Export pinned at the foot** and never collapsible
-- **Inspector order** · suggestion banner (only when present) → Annotation options (only when the blur tool, a shape or a text is selected) → Format (size buttons by network, Stores, ratios; Template, saved presets) → Style (Background, Pattern; Padding with Balance "Equal margins", Corner radius; Frame and its options, Size, Position; Liquid glass border when there is no frame; Shadow) → Titles → Text (copy text, then Sensitive data) → Export
-- **No placeholder sections** · a section with nothing to act on is not rendered; actions about sharing rather than the image (collaboration, comments) live in the stage tool strip, not the inspector
-- **Empty state** · no capture: inspector shows one line of guidance, no empty sections
-- **Library / Settings** · scroll inside the window; Library uses a `max-w-5xl` column, Settings a centered `max-w-2xl` column where every section is a `SettingsGroup` (`@/shared/components/SettingsGroup`): 12px label outside, one bordered card of rows (label left, control right)
+- **Top bar** · `AppTopNav` in `TitleBar` (48px), which replaces the system title bar: macOS buttons or the app mark, then Library and Templates, then one tab per open capture and a + for the empty editor; Import, New capture (ink button with its shortcut, Tauri only), notifications and Settings right, then the window buttons on Windows. Empty space in it moves the window
+- **Capture tabs** · `modules/tabs`: switching keeps everything about a capture (style, annotations, undo, masks, margins). Closing one with changes offers Undo for 8 seconds. Over 10 tabs, the oldest untouched one closes. A live session locks the open tab
+- **Editor** · tool column (52px), stage, inspector (280px), tab rail (68px)
+  - Tool column: annotation tools on top, undo and redo at the foot
+  - Stage: capture centered on a darker neutral; status bar below (editing here, backed up, shared or live: `useWhereabouts`, which never claims more than the app knows; Collaborate or the live session, format, size, zoom); then `FormatStrip`, the same capture in the sizes people post most, drawn by `selectPresetPreview`. The strip hides under 680px of height
+  - Inspector: Scene / Capture / Text / Redact, chosen on the rail, **export pinned at the foot**. Inactive tabs stay mounted, because Balance keeps its source bitmap. Options of a selected annotation show above the tab
+  - Scene: suggestion, Format, Template, Background, Pattern, Save scene as preset. Capture: Frame, Padding, Inset, Corner radius, Size, Shadow, Position, Equal margins, Liquid glass border. Text: titles, text found. Redact: scan, categories, mask style, mask or remove masks
+- **Share** · one popover beside the inspector for everything that sends the image out: link expiry, upload, integrations
+- **Live session** · the inspector gives way to the comments; numbered amber pins match the list; participants, link and Stop sit in the status bar
+- **Empty state** · no inspector: a framed drop area with New capture and Import, then the last captures
+- **Library** · filters left (kind, cloud, collections, tags, one at a time), captures on colored tiles grouped by day, details of the selected capture right
+- **Templates** · built-in templates, the user's presets and community templates, previewed with the open capture or the last one
+- **Settings** · `/settings/:page`, page list left, the rest of the width made of `SettingsGroup` cards (`@/shared/components/SettingsGroup`). Workspace pages depend on the role (`workspacePages`)
+- **Team setup** · full window, steps left, one decision per screen
+
+## Spacing and shape
+
+One set of values for every desktop screen. Nothing in between.
+
+- **Grid** · 4px. 2px only inside a control (segmented, sidebar rows)
+- **Steps** · 8px between things that belong together, 12px inside small cards, 16px inside panels and cards and between cards, 20px between sections, 24px at the sides of a page. Full-window moments (empty state, team setup) may use 48 and 72px around their title
+- **Columns** · `Sidebar` 208px, panels 280px, settings and templates fill the width left
+- **Pages** · the title sits 20px under the top bar, on a 32px line, with the search field on the same line
+- **Heights** · 24px badges, tags and buttons inside a status bar or a title row, 32px controls and sidebar rows, 36px main action and drawing tools, 40px picker rows
+- **Radius** · 6px inside a control, 8px controls and rows, 12px cards, tiles and popovers
+- **Surfaces** · controls are filled (`--app-fill`) with no border; a border marks a card or a panel
+- **Shared blocks** · `Sidebar`, `SearchField`, `SwitchField`, `SettingsGroup`, `PickerDialog`, `Icon` in `@/shared/components`. Use them before writing new markup
 
 ## Typography
 
 - **All text** · system sans (`-apple-system`, SF Pro, Segoe UI); no bundled web fonts
 - **Code / shortcuts** · system mono
-- **Scale** · 12px section labels and hints, 13px controls, 14px body rows, 20px page titles
+- **Scale** · 12px badges and tags, 13px controls and text, 14px labels and group titles, 16px panel titles, 20px page titles, 28px for the empty state and team setup
+- **Weights** · 400 text, 600 controls (`font-medium` in the main window), 700 titles
 - **Numerals** · `tabular-nums` on live values (sliders, sizes, percentages)
 
 ## Tokens (desktop overrides)
 
 | Role | Token | Light | Dark |
 | --- | --- | --- | --- |
-| window | `--sg-color-background` | oklch(0.965 0.002 260) | oklch(0.22 0.005 260) |
-| panel | `--sg-color-surface` | oklch(0.99 0.001 260) | oklch(0.26 0.006 260) |
-| stage | `--app-stage` | oklch(0.9 0.004 260) | oklch(0.17 0.004 260) |
-| ink | `--sg-color-foreground` | oklch(0.22 0.01 260) | oklch(0.95 0.003 260) |
-| muted | `--sg-color-muted` | oklch(0.5 0.01 260) | oklch(0.72 0.008 260) |
-| rule | `--sg-color-border` | oklch(0.88 0.004 260) | oklch(0.34 0.006 260) |
-| accent | `--sg-color-primary` | oklch(0.55 0.19 258) | oklch(0.68 0.16 255) |
-| destructive | `--sg-color-destructive` | oklch(0.55 0.2 25) | oklch(0.68 0.19 25) |
+| window | `--sg-color-background` | #f3f4f6 | #1c1e23 |
+| panel | `--sg-color-surface` | #fcfcfd | #25282e |
+| stage | `--app-stage` | #dfe2e8 | #121317 |
+| ink | `--sg-color-foreground` | #16181d | #f0f1f4 |
+| muted | `--sg-color-muted` | #575d6a | #a6acb9 |
+| rule | `--sg-color-border` | #d8dbe2 | #383c45 |
+| accent | `--sg-color-primary` | #1f5be0 | #86a9ff |
+| destructive | `--sg-color-destructive` | #b92c2c | #ff8f8a |
+| fill | `--app-fill` (`bg-fill`) | #e8eaef | #31353d |
+| notice, suggestion | `--app-soft` (`bg-soft`) | #e4ecfd | #273450 |
+| leaves the computer | `--app-out` (`bg-out`) | #f0a12b | #f0a12b |
+| same, as a notice | `--app-out-soft`, `--app-out-ink` | #fdf0d8, #7d4600 | #3a2c15, #f6bd66 |
 | success | `--sg-color-success` | oklch(0.5 0.13 150) | oklch(0.7 0.13 150) |
 
-Radius: 6px controls, 10px panels. Hairlines 1px. One accent (blue) for selection and the primary action.
+Radii, weights and filled controls apply to the main window only (`.main-window`), never to the capture overlay. Hairlines 1px. Blue is for selection and the primary action, amber only for what leaves the computer.
 
 ## Controls
 
-- **Height** · 32px for buttons (`sm`), selects and text inputs; the primary Export button shares that row height
+- **Height** · 32px for buttons (`sm`), selects and text inputs; 36px for the main action of a panel (Save, Open in editor, Upload) and what sits beside it
 - **Selects** · native element, `appearance: none` with a drawn chevron (theme.css)
 - **Segmented** · `@/shared/components/Segmented` for mutually exclusive modes
-- **Inspector rhythm** · label to its control 6px (`space-y-1.5`), controls inside a group 16px (`space-y-4`), groups and their hairline 20px on both sides (`space-y-5`, `pt-5`), a note under its control 4 to 8px. Color inputs are 32 x 48px, like buttons and selects
-- **Popup pickers** · templates, frames and fonts are one row showing the current choice (`@/shared/components/PickerDialog`), opening beside the inspector so the preview stays visible. Templates and frames are previewed with the user's own capture. Canvas sizes and backgrounds stay in the inspector, grouped by category
+- **Switches** · `SwitchField` for an option that takes effect at once; plain checkboxes to pick several things in a list
+- **Popup pickers** · formats, templates, frames and fonts are one 40px row showing the current choice (`@/shared/components/PickerDialog`), opening beside the inspector so the preview stays visible. Templates and frames are previewed with the user's own capture. Backgrounds stay in the inspector, grouped by category
 - **Direct manipulation** · with the Select tool, drag a text or the capture (by its frame or any free spot) and double-click a text to edit it. A template only places ordinary texts and settings, so everything in it can be changed. Blur masks move and resize with the capture
 - **Background picker** · Gradient, Mesh and Solid swatches from shotcandy (`candyBackgrounds.ts`), plus Image. A gradient outside the grid shows up in the custom tile. A custom gradient is two colors and an angle. Pattern (waves, dots, grid, circles) is a faint overlay
 - **Shadow** · one strength slider; blur and drop follow it (`shadowFromStrength`)
@@ -82,11 +106,10 @@ Radius: 6px controls, 10px panels. Hairlines 1px. One accent (blue) for selectio
 - **Focus** · `.sg-focus-ring` utility and `@xcreener/ui` `focusRingClasses`
 - **Tooltips** · 800ms hover delay; silent success preferred over celebratory toasts
 - **Motion** · `transition-colors` / `transition-opacity` only, no layout animation; reduced motion handled globally
-- **Capture HUD** · `.capture-hud` classes, semantic tokens through `color-mix`, cool neutral scale from theme.css
+- **Capture HUD** · its look is kept as is: the pill toolbar has its own blue (`--app-hud-primary`) and does not follow the app accent. `.capture-hud` classes, semantic tokens through `color-mix`, cool neutral scale from theme.css
 
 ## Known gaps
 
-- Capture overlay layout and `HistoryPreview` have not been restyled or reviewed. Team workspace sub-panels (members, brand kit, billing, API keys, usage) sit inside a `SettingsGroup` card but keep their old inner layout.
 - Shortcut field shows the raw Tauri format; a key recorder is not built.
 - No zoom control: the preview fits the window (status bar shows Fit %).
 

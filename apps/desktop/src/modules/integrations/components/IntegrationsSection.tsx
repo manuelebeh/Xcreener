@@ -21,7 +21,7 @@ export function IntegrationsSection() {
 
   if (!configured) {
     return (
-      <SettingsGroup title="Integrations">
+      <SettingsGroup>
         <SettingsRow
           label="Not configured"
           hint="Configure cloud auth and the API URL to connect Slack, Notion, Linear, and GitHub."
@@ -32,11 +32,10 @@ export function IntegrationsSection() {
 
   return (
     <SettingsGroup
-      title="Integrations"
       description={
         isAuthenticated
           ? 'Send exports straight to third-party apps. Tokens stay on this device. Jira, Confluence, and Teams require Team Pro.'
-          : 'Sign in to Xcreener cloud above before connecting.'
+          : 'Sign in to Xcreener cloud, in Account and cloud, before connecting.'
       }
     >
       {INTEGRATION_PROVIDERS.map((provider) => {

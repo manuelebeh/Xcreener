@@ -1,4 +1,5 @@
 import { Button, Label, Slider, Tooltip, TooltipProvider } from '@xcreener/ui';
+import { Icon, type IconName } from '@/shared/components/Icon';
 import type { Annotation, BlurMode, EditorTool } from '../annotations/types';
 import { useEditorStore } from '../store';
 import { TextOptions } from './TextOptions';
@@ -35,7 +36,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
   if (annotation.type === 'highlight') {
     return (
       <div className="flex flex-wrap items-end gap-4">
-        <label className="space-y-1.5 text-xs">
+        <label className="space-y-2 text-xs">
           <span className="text-muted">Color</span>
           <input
             type="color"
@@ -48,7 +49,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
             className="sg-focus-ring block h-8 w-12 cursor-pointer rounded-md border border-border"
           />
         </label>
-        <div className="min-w-[160px] flex-1 space-y-1.5" onPointerDown={pushHistory}>
+        <div className="min-w-[160px] flex-1 space-y-2" onPointerDown={pushHistory}>
           <Label>Opacity</Label>
           <Slider
             min={0.1}
@@ -82,7 +83,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
           ))}
         </div>
         {annotation.mode === 'solid' ? (
-          <label className="space-y-1.5 text-xs">
+          <label className="space-y-2 text-xs">
             <span className="text-muted">Color</span>
             <input
               type="color"
@@ -93,7 +94,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
             />
           </label>
         ) : (
-          <div className="min-w-[160px] flex-1 space-y-1.5" onPointerDown={pushHistory}>
+          <div className="min-w-[160px] flex-1 space-y-2" onPointerDown={pushHistory}>
             <Label>Intensity</Label>
             <Slider
               min={2}
@@ -118,7 +119,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
   ) {
     return (
       <div className="flex flex-wrap items-end gap-4">
-        <label className="space-y-1.5 text-xs">
+        <label className="space-y-2 text-xs">
           <span className="text-muted">Stroke</span>
           <input
             type="color"
@@ -131,7 +132,7 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
             className="sg-focus-ring block h-8 w-12 cursor-pointer rounded-md border border-border"
           />
         </label>
-        <div className="min-w-[160px] flex-1 space-y-1.5" onPointerDown={pushHistory}>
+        <div className="min-w-[160px] flex-1 space-y-2" onPointerDown={pushHistory}>
           <Label>Width</Label>
           <Slider
             min={1}
@@ -150,6 +151,10 @@ function SelectedAnnotationPanel({ annotation }: { annotation: Annotation }) {
   return null;
 }
 
+const toolClass =
+  'sg-focus-ring flex size-9 shrink-0 items-center justify-center rounded-md transition-colors';
+
+/** The tools, in a column left of the stage. */
 export function AnnotationToolStrip() {
   const screenshot = useEditorStore((s) => s.screenshot);
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -162,74 +167,47 @@ export function AnnotationToolStrip() {
     return null;
   }
 
+  const historyButton = (label: string, icon: IconName, onClick: () => void, enabled: boolean) => (
+    <Tooltip content={label} side="right">
+      <button
+        type="button"
+        aria-label={label}
+        className={`${toolClass} text-foreground hover:bg-foreground/[0.08] disabled:pointer-events-none disabled:opacity-40`}
+        onClick={onClick}
+        disabled={!enabled}
+      >
+        <Icon name={icon} className="size-[18px]" />
+      </button>
+    </Tooltip>
+  );
+
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-2" data-testid="annotation-toolbar">
-        <div className="flex gap-0.5 rounded-md bg-foreground/[0.06] p-0.5">
-          {TOOLS.map((tool) => (
-            <Tooltip key={tool.id} content={tool.label} side="bottom">
-              <button
-                type="button"
-                aria-label={tool.label}
-                aria-pressed={activeTool === tool.id}
-                data-testid={`annotation-tool-${tool.id}`}
-                className={`sg-focus-ring flex h-7 w-8 items-center justify-center rounded-[5px] transition-colors ${
-                  activeTool === tool.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-foreground hover:bg-foreground/[0.08]'
-                }`}
-                onClick={() => setActiveTool(tool.id)}
-              >
-                <ToolIcon tool={tool.id} />
-              </button>
-            </Tooltip>
-          ))}
-        </div>
-        <div className="ml-1 flex gap-0.5 border-l border-border pl-2">
-          <Tooltip content="Undo" side="bottom">
+      <div
+        className="flex w-13 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-background py-2"
+        data-testid="annotation-toolbar"
+      >
+        {TOOLS.map((tool) => (
+          <Tooltip key={tool.id} content={tool.label} side="right">
             <button
               type="button"
-              aria-label="Undo"
-              className="sg-focus-ring flex h-7 w-8 items-center justify-center rounded-[5px] text-foreground transition-colors hover:bg-foreground/[0.08] disabled:pointer-events-none disabled:opacity-40"
-              onClick={undo}
-              disabled={history.past.length === 0}
+              aria-label={tool.label}
+              aria-pressed={activeTool === tool.id}
+              data-testid={`annotation-tool-${tool.id}`}
+              className={`${toolClass} ${
+                activeTool === tool.id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground hover:bg-foreground/[0.08]'
+              }`}
+              onClick={() => setActiveTool(tool.id)}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                className="size-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M7 6 3.5 9.5 7 13M4 9.5h8.5a4 4 0 0 1 0 8H9" />
-              </svg>
+              <ToolIcon tool={tool.id} />
             </button>
           </Tooltip>
-          <Tooltip content="Redo" side="bottom">
-            <button
-              type="button"
-              aria-label="Redo"
-              className="sg-focus-ring flex h-7 w-8 items-center justify-center rounded-[5px] text-foreground transition-colors hover:bg-foreground/[0.08] disabled:pointer-events-none disabled:opacity-40"
-              onClick={redo}
-              disabled={history.future.length === 0}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                className="size-[18px]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M13 6l3.5 3.5L13 13M16 9.5H7.5a4 4 0 0 0 0 8H11" />
-              </svg>
-            </button>
-          </Tooltip>
+        ))}
+        <div className="mt-auto flex flex-col gap-1 pt-2">
+          {historyButton('Undo', 'undo', undo, history.past.length > 0)}
+          {historyButton('Redo', 'redo', redo, history.future.length > 0)}
         </div>
       </div>
     </TooltipProvider>
@@ -246,7 +224,7 @@ export function useHasAnnotationOptions(): boolean {
   );
 }
 
-export function AnnotationToolbar({ embedded = false }: { embedded?: boolean }) {
+export function AnnotationToolbar() {
   const screenshot = useEditorStore((s) => s.screenshot);
   const activeTool = useEditorStore((s) => s.activeTool);
   const annotations = useEditorStore((s) => s.annotations);
@@ -263,7 +241,7 @@ export function AnnotationToolbar({ embedded = false }: { embedded?: boolean }) 
     return null;
   }
 
-  const toolbar = (
+  return (
     <div className="w-full space-y-4" data-testid="annotation-options">
       {showBlurDefaults ? (
         <div className="flex flex-wrap items-end gap-4">
@@ -279,7 +257,7 @@ export function AnnotationToolbar({ embedded = false }: { embedded?: boolean }) 
               </Button>
             ))}
           </div>
-          <div className="min-w-[160px] flex-1 space-y-1.5">
+          <div className="min-w-[160px] flex-1 space-y-2">
             <Label>Intensity</Label>
             <Slider
               min={2}
@@ -297,10 +275,4 @@ export function AnnotationToolbar({ embedded = false }: { embedded?: boolean }) 
       {selectedAnnotation ? <SelectedAnnotationPanel annotation={selectedAnnotation} /> : null}
     </div>
   );
-
-  if (embedded) {
-    return toolbar;
-  }
-
-  return <div className="rounded-lg border border-border bg-surface p-4">{toolbar}</div>;
 }

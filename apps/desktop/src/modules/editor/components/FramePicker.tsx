@@ -89,10 +89,10 @@ function FrameOptions() {
   const hasAddressBar = mockup.style.startsWith('macos') || mockup.style.startsWith('windows');
 
   return (
-    <div className="space-y-4 pt-2.5">
-      <div className="flex items-center justify-between gap-2 text-xs text-foreground">
-        <span>Frame color</span>
-        <div className="flex items-center gap-1.5">
+    <div className="space-y-4 pt-3">
+      <div className="space-y-2 text-xs text-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span>Frame color</span>
           <button
             type="button"
             aria-pressed={!mockup.color}
@@ -103,6 +103,8 @@ function FrameOptions() {
           >
             Default
           </button>
+        </div>
+        <div className="flex items-center justify-between">
           {COLORS.map((color) => (
             <button
               key={color.value}
@@ -144,7 +146,7 @@ function FrameOptions() {
             type="checkbox"
             checked={mockup.notch ?? false}
             onChange={(event) => updateMockup({ notch: event.target.checked })}
-            className="sg-focus-ring size-4 rounded border-border"
+            className="sg-focus-ring size-4 rounded-sm border-border"
           />
           Dynamic Island
         </label>
@@ -156,7 +158,7 @@ function FrameOptions() {
           placeholder="Address shown in the frame (optional)"
           value={mockup.url}
           onChange={(event) => updateMockup({ url: event.target.value })}
-          className="sg-focus-ring h-8 w-full rounded-md border border-border bg-transparent px-2.5 text-xs"
+          className="sg-focus-ring h-8 w-full rounded-md border border-border bg-transparent px-3 text-xs"
         />
       ) : null}
     </div>

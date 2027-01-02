@@ -47,3 +47,26 @@ describe('history store deletes', () => {
     expect(useHistoryStore.getState().captures).toHaveLength(1);
   });
 });
+
+describe('library filters', () => {
+  it('applies one filter at a time, and searches the whole library', () => {
+    const { showOnly, search } = useHistoryStore.getState();
+    showOnly({ activeTag: 'bug' });
+    showOnly({ activeCollectionId: 3 });
+    expect(useHistoryStore.getState()).toMatchObject({ activeTag: null, activeCollectionId: 3 });
+
+    showOnly({ sourceFilter: 'local', kind: 'recording' });
+    expect(useHistoryStore.getState()).toMatchObject({
+      kind: 'recording',
+      activeCollectionId: null,
+    });
+
+    search('refund');
+    expect(useHistoryStore.getState()).toMatchObject({
+      searchQuery: 'refund',
+      kind: 'all',
+      sourceFilter: 'all',
+      activeCollectionId: null,
+    });
+  });
+});

@@ -1,6 +1,7 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { clsx } from 'clsx';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { usePortalContainer } from '../lib/portalContainer';
 
 const HOVER_DELAY_MS = 800;
 
@@ -20,6 +21,7 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
 }
 
 export function Tooltip({ content, children, side = 'top', className }: TooltipProps) {
+  const container = usePortalContainer();
   const [open, setOpen] = useState(false);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -70,7 +72,7 @@ export function Tooltip({ content, children, side = 'top', className }: TooltipP
       >
         {children}
       </TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Portal container={container}>
         <TooltipPrimitive.Content
           side={side}
           sideOffset={8}

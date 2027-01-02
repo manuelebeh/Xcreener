@@ -6,6 +6,7 @@ import { useRedactionScan } from '../hooks/useRedactionScan';
 import { useRedactionStore } from '../store';
 import { detectionColor } from '../types';
 import { mapRegionToLayout } from '../utils/mapToLayout';
+import { splitDetections } from '../utils/masks';
 
 interface RedactionOverlayProps {
   displayScale: number;
@@ -22,7 +23,9 @@ export function RedactionOverlay({ displayScale }: RedactionOverlayProps) {
   const transform = useEditorStore((s) => s.transform);
   const customPresets = useEditorStore((s) => s.customPresets);
   const annotations = useEditorStore((s) => s.annotations);
-  const detections = useRedactionStore((s) => s.detections);
+  const found = useRedactionStore((s) => s.detections);
+  const masks = useRedactionStore((s) => s.masks);
+  const detections = splitDetections(found, masks, annotations).open;
   const { maskOne } = useRedactionScan();
 
   if (!screenshot || detections.length === 0) {

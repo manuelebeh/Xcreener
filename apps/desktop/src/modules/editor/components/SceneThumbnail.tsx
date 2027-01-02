@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { canDraw } from '../engine/canDraw';
 import { computeLayout } from '../engine/computeLayout';
 import { renderFrame } from '../engine/renderFrame';
 import type { RenderInput } from '../types';
@@ -13,7 +14,7 @@ export function SceneThumbnail({ input }: { input: RenderInput }) {
   useEffect(() => {
     const canvas = ref.current;
     const context = canvas?.getContext('2d');
-    if (!canvas || !context) {
+    if (!canvas || !context || !canDraw(input)) {
       return;
     }
     const layout = computeLayout(input);
@@ -39,15 +40,18 @@ export function ThumbnailChoice({ label, selected, input, onClick }: ThumbnailCh
       type="button"
       aria-label={label}
       aria-pressed={selected}
-      className="sg-focus-ring group flex min-w-0 flex-col items-center gap-1.5 rounded-md"
+      className="sg-focus-ring group flex min-w-0 flex-col items-center gap-2 rounded-md"
       onClick={onClick}
     >
       <span
-        className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-foreground/[0.05] p-1.5 ${
+        className={`relative aspect-[4/3] w-full overflow-hidden rounded-md bg-foreground/[0.05] ${
           selected ? 'ring-2 ring-primary' : 'group-hover:bg-foreground/[0.09]'
         }`}
       >
-        <SceneThumbnail input={input} />
+        {/* Absolute, so that WebKit gives a height to the preview's max-height. */}
+        <span className="absolute inset-2 flex items-center justify-center">
+          <SceneThumbnail input={input} />
+        </span>
       </span>
       <span className="truncate text-xs text-muted">{label}</span>
     </button>

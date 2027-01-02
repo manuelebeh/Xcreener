@@ -1,23 +1,22 @@
 import { Dropdown, Tooltip, TooltipProvider } from '@xcreener/ui';
 import { clsx } from 'clsx';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { PickerDialog } from '@/shared/components/PickerDialog';
 import {
   FREE_PRESET_ID,
   getNetworkPresets,
+  getPresetById,
   getPresetLabel,
   SOCIAL_NETWORKS,
-  SOCIAL_PRESETS,
   STANDARD_PRESETS,
   STORE_PRESETS,
 } from '../engine/presets';
 import { useEditorStore } from '../store';
 import type { FramePreset } from '../types';
-import { PresetPicker } from './PresetPicker';
 import { SocialIcon } from './SocialIcons';
-import { TemplatePicker } from './TemplatePicker';
 
 function formatSize(preset: FramePreset) {
-  return `${preset.width}×${preset.height}`;
+  return `${preset.width} × ${preset.height}`;
 }
 
 function BarButton({
@@ -140,70 +139,47 @@ function StoreButton({
   );
 }
 
-export function PresetBar({ embedded = false }: { embedded?: boolean }) {
+function FormatOptions() {
   const selectedPresetId = useEditorStore((s) => s.selectedPresetId);
   const setPreset = useEditorStore((s) => s.setPreset);
 
-  const standardWithoutFree = STANDARD_PRESETS.filter((p) => p.id !== FREE_PRESET_ID);
-  const freePreset = STANDARD_PRESETS.find((p) => p.id === FREE_PRESET_ID);
-  const isFree = selectedPresetId === null;
-  const selectedSized = [...SOCIAL_PRESETS, ...STORE_PRESETS].find(
-    (p) => p.id === selectedPresetId
-  );
-
-  const content = (
-    <div className="flex w-full flex-wrap items-center gap-1.5" data-testid="preset-bar">
-      {!embedded ? <span className="mr-1 text-xs font-medium text-muted">Format</span> : null}
-
-      {SOCIAL_NETWORKS.map((network) => (
-        <NetworkButton
-          key={network.id}
-          network={network}
-          selectedPresetId={selectedPresetId}
-          onSelect={setPreset}
-        />
-      ))}
-      <StoreButton selectedPresetId={selectedPresetId} onSelect={setPreset} />
-
-      <div className="mx-0.5 h-5 w-px bg-border" aria-hidden="true" />
-
-      {standardWithoutFree.map((preset) => (
-        <PresetButton
-          key={preset.id}
-          preset={preset}
-          isActive={selectedPresetId === preset.id}
-          onSelect={() => setPreset(preset.id)}
-        />
-      ))}
-
-      {freePreset ? (
-        <PresetButton
-          preset={freePreset}
-          isActive={isFree}
-          onSelect={() => setPreset(FREE_PRESET_ID)}
-        />
-      ) : null}
-
-      {selectedSized ? (
-        <span className="w-full text-xs text-muted tabular-nums">
-          {getPresetLabel(selectedSized)} · {formatSize(selectedSized)}
-        </span>
-      ) : null}
-
-      <div className="mt-1 w-full space-y-1.5">
-        <TemplatePicker />
-        <PresetPicker />
-      </div>
-    </div>
-  );
-
-  if (embedded) {
-    return <TooltipProvider>{content}</TooltipProvider>;
-  }
-
   return (
     <TooltipProvider>
-      <div className="rounded-lg border border-border bg-surface px-3 py-2">{content}</div>
+      <div className="flex flex-wrap items-center gap-2" data-testid="preset-bar">
+        {SOCIAL_NETWORKS.map((network) => (
+          <NetworkButton
+            key={network.id}
+            network={network}
+            selectedPresetId={selectedPresetId}
+            onSelect={setPreset}
+          />
+        ))}
+        <StoreButton selectedPresetId={selectedPresetId} onSelect={setPreset} />
+        <div className="mx-0.5 h-5 w-px bg-border" aria-hidden="true" />
+        {STANDARD_PRESETS.map((preset) => (
+          <PresetButton
+            key={preset.id}
+            preset={preset}
+            isActive={(selectedPresetId ?? FREE_PRESET_ID) === preset.id}
+            onSelect={() => setPreset(preset.id)}
+          />
+        ))}
+      </div>
     </TooltipProvider>
+  );
+}
+
+/** The canvas size: a network or store format, a ratio, or free. */
+export function PresetBar() {
+  const frame = useEditorStore((s) => getPresetById(s.selectedPresetId, s.customPresets));
+
+  return (
+    <PickerDialog
+      label="Format"
+      value={frame ? `${getPresetLabel(frame)} · ${formatSize(frame)}` : 'Auto'}
+      testId="format-picker"
+    >
+      {() => <FormatOptions />}
+    </PickerDialog>
   );
 }

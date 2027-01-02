@@ -6,7 +6,8 @@ import { useEditorStore } from '../store';
 import { DEFAULT_SHADOW, type RenderInput } from '../types';
 import { ThumbnailChoice } from './SceneThumbnail';
 
-function templateInput(template: Template, screenshot: ImageBitmap): RenderInput {
+/** The template applied to a capture, as the thumbnails draw it. */
+export function templateInput(template: Template, screenshot: ImageBitmap): RenderInput {
   const frame = getPresetById(template.presetId);
   return {
     screenshot,

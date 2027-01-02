@@ -1,14 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCapture } from '@/db/captures';
-import { useEditorStore } from '@/modules/editor/store';
+import { useTabsStore } from '@/modules/tabs';
 import { decodePngBytesToBitmap } from '@/shared/utils/image';
 import { openPath } from '@/tauri/commands';
 import { readCaptureBytes } from '../utils/captureFiles';
 
 export function useOpenCapture() {
   const navigate = useNavigate();
-  const setScreenshot = useEditorStore((s) => s.setScreenshot);
   const [openingId, setOpeningId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +28,11 @@ export function useOpenCapture() {
 
         const bytes = await readCaptureBytes(capture.filepath);
         const bitmap = await decodePngBytesToBitmap(bytes);
-        setScreenshot(bitmap);
+        useTabsStore.getState().open({
+          bitmap,
+          name: capture.filename.replace(/\.\w+$/, ''),
+          libraryId: id,
+        });
         navigate('/', { replace: true });
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : String(caught);
@@ -38,7 +41,7 @@ export function useOpenCapture() {
         setOpeningId(null);
       }
     },
-    [navigate, setScreenshot]
+    [navigate]
   );
 
   return { openCapture, openingId, error };

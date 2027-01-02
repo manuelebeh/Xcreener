@@ -20,12 +20,12 @@ export function PositionGrid() {
   const isSelected = ({ x, y }: Alignment) => alignment.x === x && alignment.y === y;
 
   return (
-    <fieldset className="m-0 flex min-w-0 items-start justify-between gap-2 border-0 p-0">
+    <fieldset className="mx-0 flex min-w-0 items-start justify-between gap-2 border-0 p-0">
       <legend className="sr-only">Position</legend>
-      <span aria-hidden="true" className="text-xs text-foreground">
+      <span aria-hidden="true" className="text-[13px] text-foreground">
         Position
       </span>
-      <div className="grid grid-cols-3 gap-0.5 rounded-md bg-foreground/[0.06] p-0.5">
+      <div className="grid grid-cols-3 gap-0.5 rounded-md bg-fill p-0.5">
         {ROWS.flatMap((row) =>
           COLUMNS.map((column) => {
             const value = { x: column.x, y: row.y };
@@ -37,11 +37,11 @@ export function PositionGrid() {
                 aria-label={`${row.name} ${column.name}`}
                 title={`${row.name} ${column.name}`}
                 aria-pressed={selected}
-                className="sg-focus-ring flex h-6 w-8 items-center justify-center rounded-[5px] hover:bg-foreground/[0.08]"
+                className="sg-focus-ring flex h-6 w-8 items-center justify-center rounded-sm hover:bg-foreground/[0.08]"
                 onClick={() => setAlignment(value)}
               >
                 <span
-                  className={`size-1.5 rounded-full ${selected ? 'bg-primary' : 'bg-foreground/30'}`}
+                  className={`size-2 rounded-[2px] ${selected ? 'bg-primary' : 'bg-foreground/30'}`}
                 />
               </button>
             );

@@ -13,7 +13,7 @@ paths:
 
 ## Windows
 
-Menu-bar style: `main` is 1120×740 (minimum 900×600) with native decorations, `capture-overlay` is frameless and transparent, both initially hidden (`visible: false`).
+Menu-bar style: `main` is 1120×740 (minimum 900×600), its title bar drawn by the app (`TitleBar.tsx`: macOS keeps its buttons over it, Windows has no native frame, Linux keeps its own), `capture-overlay` is frameless and transparent, both initially hidden (`visible: false`).
 
 ## Commands
 

@@ -37,7 +37,7 @@ export function ZoomMenu({ scale }: ZoomMenuProps) {
       trigger={
         <button
           type="button"
-          className="flex h-5 cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2 text-xs text-foreground tabular-nums transition-colors hover:bg-brand-100 data-[state=open]:bg-brand-100"
+          className="flex h-6 cursor-pointer items-center gap-1 rounded-sm bg-fill px-2 text-[13px] text-foreground tabular-nums transition-colors hover:bg-foreground/[0.12] data-[state=open]:bg-foreground/[0.12]"
           aria-label="Zoom"
           data-testid="zoom-menu"
         >

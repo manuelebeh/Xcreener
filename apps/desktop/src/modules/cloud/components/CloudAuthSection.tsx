@@ -1,13 +1,13 @@
 import { ask } from '@tauri-apps/plugin-dialog';
 import { Button } from '@xcreener/ui';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { setSetting } from '@/db';
 import { useSettingsStore } from '@/modules/settings/store';
 import { SettingsGroup, SettingsRow, SettingsToggle } from '@/shared/components/SettingsGroup';
 import { SETTING_KEYS } from '@/shared/types/settings';
 import { deleteCloudAccount } from '../deleteAccount';
 import { useCloudAuthStore } from '../store';
-import { pullCloudSync, startPeriodicSync } from '../syncPull';
+import { pullCloudSync } from '../syncPull';
 
 export function CloudAuthSection() {
   const configured = useCloudAuthStore((state) => state.configured);
@@ -56,16 +56,9 @@ export function CloudAuthSection() {
     }
   }
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
-    return startPeriodicSync(60_000);
-  }, [isAuthenticated]);
-
   if (!configured) {
     return (
-      <SettingsGroup title="Cloud sharing">
+      <SettingsGroup>
         <SettingsRow
           label="Not configured"
           hint="Set VITE_AUTH0_* and VITE_API_URL in .env.local to enable cloud links."
@@ -93,7 +86,7 @@ export function CloudAuthSection() {
 
   if (!isAuthenticated) {
     return (
-      <SettingsGroup title="Cloud sharing">
+      <SettingsGroup>
         <SettingsRow
           label="Xcreener cloud"
           hint="Sign in to create share links. Nothing is uploaded unless you share a capture or turn on library backup."
@@ -120,7 +113,7 @@ export function CloudAuthSection() {
     : 'Not synced yet';
 
   return (
-    <SettingsGroup title="Cloud sharing">
+    <SettingsGroup>
       <SettingsRow
         label={accountLabel ?? 'Signed in'}
         hint={syncHint}

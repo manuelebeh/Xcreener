@@ -27,35 +27,38 @@ export function InviteMemberDialog() {
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-3">
-      <p className="m-0 text-sm font-medium">Invite member</p>
-      <label htmlFor="invite-email" className="block text-xs font-medium text-muted">
-        Email (optional — restricts accept to this address)
-        <Input
-          id="invite-email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="mt-1"
-          placeholder="colleague@company.com"
-        />
-      </label>
-      <label htmlFor="invite-role" className="block text-xs font-medium text-muted">
-        Role
-        <div className="mt-1">
-          <RoleSelect id="invite-role" value={role} onChange={setRole} />
+    <div className="space-y-2 text-[13px]">
+      <div className="flex flex-wrap gap-2">
+        <div className="w-70">
+          <Input
+            type="email"
+            aria-label="Email, optional"
+            title="Only this address will be able to accept the invite"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@example.com (optional)"
+          />
         </div>
-      </label>
-      <Button type="button" size="sm" disabled={isLoading} onClick={() => void handleInvite()}>
-        {isLoading ? 'Creating link…' : 'Create invite link'}
-      </Button>
+        <div className="w-28">
+          <RoleSelect ariaLabel="Role" value={role} onChange={setRole} />
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          className="text-[13px]"
+          disabled={isLoading}
+          onClick={() => void handleInvite()}
+        >
+          {isLoading ? 'Creating link…' : 'Copy invite link'}
+        </Button>
+      </div>
       {inviteUrl ? (
-        <p className="text-xs text-success" role="status">
-          Invite link copied to clipboard.
+        <p className="text-success" role="status">
+          Invite link copied. Send it to the person you are inviting.
         </p>
       ) : null}
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-destructive" role="alert">
           {error}
         </p>
       ) : null}

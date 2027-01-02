@@ -35,6 +35,7 @@ export class CollabWebSocketClient {
   }
 
   connect(documentId: string, token: string): void {
+    this.disconnect();
     this.documentId = documentId;
     this.token = token;
     this.openSocket();
@@ -49,8 +50,12 @@ export class CollabWebSocketClient {
       clearTimeout(this.presenceTimer);
       this.presenceTimer = null;
     }
-    this.socket?.close();
+    this.documentId = null;
+    this.token = null;
+    this.pendingPresence = null;
+    const socket = this.socket;
     this.socket = null;
+    socket?.close();
   }
 
   updatePresence(
@@ -81,6 +86,9 @@ export class CollabWebSocketClient {
     this.socket = socket;
 
     socket.addEventListener('open', () => {
+      if (socket !== this.socket) {
+        return;
+      }
       this.send({
         type: 'auth',
         token: this.token as string,
@@ -89,6 +97,10 @@ export class CollabWebSocketClient {
     });
 
     socket.addEventListener('message', (event) => {
+      // A session that was left: what it still sends is about another capture.
+      if (socket !== this.socket) {
+        return;
+      }
       try {
         const message = JSON.parse(String(event.data)) as CollabServerMessage;
         for (const handler of this.handlers) {
@@ -100,6 +112,9 @@ export class CollabWebSocketClient {
     });
 
     socket.addEventListener('close', () => {
+      if (socket !== this.socket) {
+        return;
+      }
       this.emitConnection('disconnected');
       if (this.documentId && this.token) {
         this.emitConnection('reconnecting');

@@ -1,3 +1,4 @@
+import { Select } from '@xcreener/ui';
 import { useTeamStore } from '../store';
 
 interface WorkspaceSwitcherProps {
@@ -10,25 +11,19 @@ export function WorkspaceSwitcher({ disabled }: WorkspaceSwitcherProps) {
   const setActiveWorkspace = useTeamStore((state) => state.setActiveWorkspace);
 
   return (
-    <label htmlFor="workspace-switcher" className="block text-sm font-medium">
-      Active workspace
-      <select
-        id="workspace-switcher"
-        className="sg-focus-ring mt-2 block w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-        value={activeWorkspaceId ?? ''}
-        disabled={disabled}
-        onChange={(event) => {
-          const value = event.target.value;
-          void setActiveWorkspace(value || null);
-        }}
-      >
-        <option value="">Personal</option>
-        {workspaces.map((workspace) => (
-          <option key={workspace.id} value={workspace.id}>
-            {workspace.name} ({workspace.plan})
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      aria-label="Active workspace"
+      className="mb-1 font-medium"
+      value={activeWorkspaceId ?? ''}
+      disabled={disabled}
+      onChange={(event) => void setActiveWorkspace(event.target.value || null)}
+    >
+      <option value="">Personal</option>
+      {workspaces.map((workspace) => (
+        <option key={workspace.id} value={workspace.id}>
+          {workspace.name}
+        </option>
+      ))}
+    </Select>
   );
 }

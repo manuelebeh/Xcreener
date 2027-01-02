@@ -62,6 +62,7 @@ export function useCollabSession(documentId: string | null): void {
       if (state === 'connected') {
         setConnected(true);
         setReconnecting(false);
+        useCollabStore.getState().setStatusMessage(null);
       } else if (state === 'reconnecting') {
         setConnected(false);
         setReconnecting(true);

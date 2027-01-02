@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { useEditorStore } from '@/modules/editor/store';
 import { SliderField } from '@/shared/components/SliderField';
+import { SwitchField } from '@/shared/components/Switch';
 import { useBalance } from '../hooks/useBalance';
 import { useBalanceStore } from '../store';
 
-export function BalanceBar({ embedded = false }: { embedded?: boolean }) {
+/** `children` sits between the inset and the margins, where the inspector wants them. */
+export function BalanceBar({ children }: { children?: ReactNode }) {
   const screenshot = useEditorStore((s) => s.screenshot);
   const status = useBalanceStore((s) => s.status);
   const error = useBalanceStore((s) => s.error);
@@ -26,11 +28,11 @@ export function BalanceBar({ embedded = false }: { embedded?: boolean }) {
     return null;
   }
 
-  const content = (
+  return (
     <div className="w-full space-y-4" data-testid="balance-bar">
       <SliderField
         label="Inset"
-        readout={`${inset}px`}
+        readout={`${inset} px`}
         value={inset}
         min={0}
         max={200}
@@ -38,36 +40,32 @@ export function BalanceBar({ embedded = false }: { embedded?: boolean }) {
         onChange={(next) => void update({ inset: next })}
       />
 
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor="balance-inset-color" className="text-xs text-foreground">
-          Inset color
-        </label>
-        <input
-          id="balance-inset-color"
-          type="color"
-          value={insetColor}
-          disabled={inset === 0}
-          onChange={(event) => void update({ insetColor: event.target.value })}
-          className="sg-focus-ring h-8 w-12 cursor-pointer rounded-md border border-border bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
-        />
-      </div>
+      {inset > 0 ? (
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="balance-inset-color" className="text-[13px] text-foreground">
+            Inset color
+          </label>
+          <input
+            id="balance-inset-color"
+            type="color"
+            value={insetColor}
+            onChange={(event) => void update({ insetColor: event.target.value })}
+            className="sg-focus-ring h-8 w-12 cursor-pointer rounded-md border border-border bg-transparent"
+          />
+        </div>
+      ) : null}
+
+      {children}
 
       <div className="space-y-1">
-        <label
-          className="flex w-fit items-center gap-2 text-xs text-foreground"
+        <SwitchField
+          label="Equal margins"
           title="Centers the content by trimming every margin to the smallest one"
-        >
-          <input
-            type="checkbox"
-            checked={balance}
-            disabled={!analysis}
-            onChange={(event) => void update({ balance: event.target.checked })}
-            className="sg-focus-ring size-4 rounded border-border disabled:cursor-not-allowed disabled:opacity-50"
-            data-testid="balance-toggle"
-          />
-          Equal margins
-          <span className="text-muted">· centers the content</span>
-        </label>
+          checked={balance}
+          disabled={!analysis}
+          onChange={(event) => void update({ balance: event.target.checked })}
+          data-testid="balance-toggle"
+        />
 
         {status === 'analyzing' || (status === 'ready' && !analysis && !error) ? (
           <p className="text-xs text-muted" role="status">
@@ -83,10 +81,4 @@ export function BalanceBar({ embedded = false }: { embedded?: boolean }) {
       </div>
     </div>
   );
-
-  if (embedded) {
-    return content;
-  }
-
-  return <div className="rounded-lg border border-border bg-surface p-4">{content}</div>;
 }

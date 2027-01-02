@@ -1,44 +1,60 @@
+import { clsx } from 'clsx';
 import { NavLink } from 'react-router-dom';
 import { NotificationsBell } from '@/modules/collab/components/NotificationsBell';
 import { ImportButton } from '@/modules/import';
+import { Icon } from '@/shared/components/Icon';
+import { Mark } from '@/shared/components/Mark';
+import { TitleBar } from '@/shared/components/TitleBar';
+import { isMac } from '@/shared/lib/platform';
+import { CaptureTabs } from './CaptureTabs';
+import { NewCaptureButton } from './NewCaptureButton';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Editor', end: true },
-  { to: '/history', label: 'Library', end: false },
-  { to: '/settings', label: 'Settings', end: false },
+  { to: '/history', label: 'Library', icon: 'folder' },
+  { to: '/templates', label: 'Templates', icon: 'grid' },
 ] as const;
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  [
-    'rounded-[5px] px-3.5 py-1 text-[13px] font-medium whitespace-nowrap transition-colors',
-    'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring',
+  clsx(
+    'sg-focus-ring flex h-8 items-center gap-2 rounded-md px-3 text-[13px] font-medium transition-colors',
     isActive
-      ? 'bg-surface text-foreground shadow-[0_0_0_0.5px_var(--sg-color-border),0_1px_2px_rgb(0_0_0/0.12)]'
-      : 'text-muted hover:text-foreground',
-  ].join(' ');
+      ? 'bg-fill text-foreground'
+      : 'text-muted hover:bg-foreground/[0.05] hover:text-foreground'
+  );
 
 export function AppTopNav() {
   return (
-    <header className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border bg-background px-4">
-      <p className="min-w-0 truncate text-[13px] font-semibold tracking-tight text-foreground">
-        Xcreener
-      </p>
-
-      <nav
-        className="flex items-center gap-0.5 rounded-md bg-foreground/[0.06] p-0.5"
-        aria-label="Main navigation"
-      >
+    <TitleBar>
+      {isMac ? null : <Mark />}
+      <nav className="flex shrink-0 items-center gap-1" aria-label="Main navigation">
         {NAV_ITEMS.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-            {item.label}
+          <NavLink key={item.to} to={item.to} title={item.label} className={navLinkClass}>
+            <Icon name={item.icon} />
+            <span className="max-lg:sr-only">{item.label}</span>
           </NavLink>
         ))}
       </nav>
+      <div className="h-5 w-px shrink-0 bg-border" aria-hidden="true" />
+      <CaptureTabs />
 
-      <div className="flex items-center justify-end gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <ImportButton />
+        <NewCaptureButton />
         <NotificationsBell />
+        <NavLink
+          to="/settings"
+          aria-label="Settings"
+          title="Settings"
+          className={({ isActive }) =>
+            clsx(
+              'sg-focus-ring flex size-8 items-center justify-center rounded-md text-foreground transition-colors',
+              isActive ? 'bg-fill' : 'hover:bg-foreground/[0.06]'
+            )
+          }
+        >
+          <Icon name="sliders" className="size-[18px]" />
+        </NavLink>
       </div>
-    </header>
+    </TitleBar>
   );
 }

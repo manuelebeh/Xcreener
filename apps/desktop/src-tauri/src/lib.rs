@@ -107,6 +107,10 @@ pub fn run() {
             overlay::setup_overlay_window(app.handle())?;
 
             if let Some(window) = app.get_webview_window("main") {
+                // The app draws its own title bar there, buttons included (`TitleBar.tsx`).
+                #[cfg(target_os = "windows")]
+                window.set_decorations(false)?;
+
                 let window_handle = window.clone();
                 window.on_window_event(move |event| {
                     if let WindowEvent::CloseRequested { api, .. } = event {
