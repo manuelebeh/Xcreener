@@ -2,6 +2,19 @@
 
 Privacy-first screenshot app: capture, beautify, share. Everything runs on your machine. Cloud links exist, but only when you ask for one.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-editor-dark.webp">
+  <img alt="The desktop editor: a dashboard capture on a pink gradient, drawing tools on the left, the scene panel on the right, and previews in common sizes below." src="docs/images/desktop-editor-light.webp">
+</picture>
+
+In the desktop app:
+
+- Capture a region, a window, the full screen or a scrolling page, and record video or GIF.
+- Set the background, frame, margins and size, with previews for X, LinkedIn, Instagram and more.
+- Find and mask emails, card numbers and other sensitive data. Detection runs on your machine.
+- Draw, add text, and keep each capture in its own tab.
+- Save, copy or drag out the result, or create a link when you choose to.
+
 ## Repository layout
 
 pnpm + Turborepo monorepo, with Node and Rust pinned by [mise](https://mise.jdx.dev/).
