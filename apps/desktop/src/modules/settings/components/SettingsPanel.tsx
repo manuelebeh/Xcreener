@@ -130,7 +130,7 @@ export function SettingsPanel() {
       </Sidebar>
 
       <div className="min-w-0 flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto max-w-[800px] space-y-5">
+        <div className="space-y-5">
           <h1 className="text-xl leading-8 font-bold text-foreground">{PAGE_TITLES[page]}</h1>
           <Page />
         </div>

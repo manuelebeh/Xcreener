@@ -90,9 +90,9 @@ function FrameOptions() {
 
   return (
     <div className="space-y-4 pt-3">
-      <div className="flex items-center justify-between gap-2 text-xs text-foreground">
-        <span>Frame color</span>
-        <div className="flex items-center gap-2">
+      <div className="space-y-2 text-xs text-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span>Frame color</span>
           <button
             type="button"
             aria-pressed={!mockup.color}
@@ -103,6 +103,8 @@ function FrameOptions() {
           >
             Default
           </button>
+        </div>
+        <div className="flex items-center justify-between">
           {COLORS.map((color) => (
             <button
               key={color.value}

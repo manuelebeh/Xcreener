@@ -42,7 +42,7 @@ shared tokens from `packages/design-tokens/tokens.json` for this app only
 - **Empty state** · no inspector: a framed drop area with New capture and Import, then the last captures
 - **Library** · filters left (kind, cloud, collections, tags, one at a time), captures on colored tiles grouped by day, details of the selected capture right
 - **Templates** · built-in templates, the user's presets and community templates, previewed with the open capture or the last one
-- **Settings** · `/settings/:page`, page list left, an 800px column right made of `SettingsGroup` cards (`@/shared/components/SettingsGroup`). Workspace pages depend on the role (`workspacePages`)
+- **Settings** · `/settings/:page`, page list left, the rest of the width made of `SettingsGroup` cards (`@/shared/components/SettingsGroup`). Workspace pages depend on the role (`workspacePages`)
 - **Team setup** · full window, steps left, one decision per screen
 
 ## Spacing and shape
@@ -51,7 +51,7 @@ One set of values for every desktop screen. Nothing in between.
 
 - **Grid** · 4px. 2px only inside a control (segmented, sidebar rows)
 - **Steps** · 8px between things that belong together, 12px inside small cards, 16px inside panels and cards and between cards, 20px between sections, 24px at the sides of a page. Full-window moments (empty state, team setup) may use 48 and 72px around their title
-- **Columns** · `Sidebar` 208px, panels 280px, settings content 800px, templates 1132px
+- **Columns** · `Sidebar` 208px, panels 280px, settings and templates fill the width left
 - **Pages** · the title sits 20px under the top bar, on a 32px line, with the search field on the same line
 - **Heights** · 24px badges, tags and buttons inside a status bar or a title row, 32px controls and sidebar rows, 36px main action and drawing tools, 40px picker rows
 - **Radius** · 6px inside a control, 8px controls and rows, 12px cards, tiles and popovers

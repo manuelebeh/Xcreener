@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { PortalContainerProvider } from '@xcreener/ui';
+import { type ReactNode, useEffect, useState } from 'react';
 
 interface PickerDialogProps {
   label: string;
@@ -15,14 +16,12 @@ interface PickerDialogProps {
  */
 export function PickerDialog({ label, value, testId, children }: PickerDialogProps) {
   const [open, setOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const close = () => setOpen(false);
 
   useEffect(() => {
-    if (open) {
-      dialogRef.current?.showModal();
-    }
-  }, [open]);
+    dialog?.showModal();
+  }, [dialog]);
 
   return (
     <>
@@ -43,7 +42,7 @@ export function PickerDialog({ label, value, testId, children }: PickerDialogPro
       {open ? (
         // biome-ignore lint/a11y/useKeyWithClickEvents: Escape already closes a modal dialog.
         <dialog
-          ref={dialogRef}
+          ref={setDialog}
           aria-label={label}
           className="m-auto mr-[22rem] max-h-[80vh] w-[min(34rem,calc(100vw-24rem))] flex-col rounded-lg border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/10 open:flex"
           onClose={close}
@@ -65,7 +64,9 @@ export function PickerDialog({ label, value, testId, children }: PickerDialogPro
               ✕
             </button>
           </div>
-          <div className="min-h-0 overflow-y-auto p-4">{children(close)}</div>
+          <div className="min-h-0 overflow-y-auto p-4">
+            <PortalContainerProvider value={dialog}>{children(close)}</PortalContainerProvider>
+          </div>
         </dialog>
       ) : null}
     </>

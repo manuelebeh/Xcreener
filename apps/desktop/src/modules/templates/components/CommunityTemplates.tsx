@@ -111,7 +111,7 @@ export function CommunityTemplates({ query, screenshot }: CommunityTemplatesProp
         <p className="text-[13px] text-muted">No templates found.</p>
       ) : null}
 
-      <ul className="grid grid-cols-4 gap-5">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
         {shown.map((item) => {
           const status = installStatus[item.slug];
           const installed = status === 'installed';

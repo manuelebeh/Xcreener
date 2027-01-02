@@ -23,8 +23,9 @@ export function TemplateCard({
 }: TemplateCardProps) {
   return (
     <li className="min-w-0 space-y-3 text-[13px]">
-      <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-stage p-4">
-        {children}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-stage">
+        {/* Absolute, so that WebKit gives a height to the preview's max-height. */}
+        <div className="absolute inset-4 flex items-center justify-center">{children}</div>
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">

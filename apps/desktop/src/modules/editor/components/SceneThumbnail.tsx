@@ -44,11 +44,14 @@ export function ThumbnailChoice({ label, selected, input, onClick }: ThumbnailCh
       onClick={onClick}
     >
       <span
-        className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-foreground/[0.05] p-2 ${
+        className={`relative aspect-[4/3] w-full overflow-hidden rounded-md bg-foreground/[0.05] ${
           selected ? 'ring-2 ring-primary' : 'group-hover:bg-foreground/[0.09]'
         }`}
       >
-        <SceneThumbnail input={input} />
+        {/* Absolute, so that WebKit gives a height to the preview's max-height. */}
+        <span className="absolute inset-2 flex items-center justify-center">
+          <SceneThumbnail input={input} />
+        </span>
       </span>
       <span className="truncate text-xs text-muted">{label}</span>
     </button>

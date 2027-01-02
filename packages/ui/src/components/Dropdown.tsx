@@ -2,6 +2,7 @@ import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 import { focusRingClasses } from '../lib/focusRing';
+import { usePortalContainer } from '../lib/portalContainer';
 
 export interface DropdownItem {
   label: string;
@@ -21,10 +22,12 @@ export interface DropdownProps {
 }
 
 export function Dropdown({ trigger, items, onSelect, className, modal = true }: DropdownProps) {
+  const container = usePortalContainer();
+
   return (
     <DropdownMenuPrimitive.Root modal={modal}>
       <DropdownMenuPrimitive.Trigger asChild>{trigger}</DropdownMenuPrimitive.Trigger>
-      <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.Portal container={container}>
         <DropdownMenuPrimitive.Content
           className={clsx(
             'z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-surface p-1 shadow-md',
@@ -39,7 +42,7 @@ export function Dropdown({ trigger, items, onSelect, className, modal = true }: 
               className={clsx(
                 'relative flex cursor-pointer select-none items-center gap-4 rounded-sm px-2 py-1.5 text-sm',
                 focusRingClasses,
-                'focus:bg-brand-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
+                'data-[highlighted]:bg-foreground/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50'
               )}
               onSelect={() => onSelect?.(item.value)}
             >

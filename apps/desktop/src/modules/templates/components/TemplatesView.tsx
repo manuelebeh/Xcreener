@@ -49,7 +49,7 @@ export function TemplatesView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1132px] space-y-8">
+    <div className="space-y-8">
       <header className="flex items-start justify-between gap-5">
         <div>
           <h1 className="text-xl leading-8 font-bold text-foreground">Templates</h1>
@@ -78,7 +78,7 @@ export function TemplatesView() {
       <section className="space-y-4">
         <h2 className="text-base font-bold text-foreground">Built in</h2>
         {shown.length === 0 ? <p className="text-[13px] text-muted">No templates found.</p> : null}
-        <ul className="grid grid-cols-3 gap-x-5 gap-y-6">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-x-5 gap-y-6">
           {shown.map(({ template, input }) => (
             <TemplateCard
               key={template.id}
